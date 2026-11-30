@@ -20,10 +20,15 @@ const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang
 var camera: Camera3D
 var _battle: Dictionary = {}
 var _terrain_root: Node3D
+var _retired_nodes: Array[Node] = []
+var _shutting_down: bool = false
 var _unit_root: Node3D
 var _decor_root: Node3D
 var _fx_root: Node3D
 var _mark_root: Node3D
+var _objective_root: Node3D
+var _objective_key: String = ""
+var _floating_cards: Array[Dictionary] = []
 var _world: WorldEnvironment
 var _environment: Environment
 var _sun: DirectionalLight3D
@@ -72,6 +77,7 @@ func _ensure_ready() -> void:
 	_decor_root = _root("Diorama")
 	_unit_root = _root("Units")
 	_mark_root = _root("TacticalOverlays")
+	_objective_root = _root("Objectives")
 	_fx_root = _root("Effects")
 	_trajectory_root = _root("Trajectory")
 	camera = Camera3D.new()
@@ -154,12 +160,14 @@ func _root(node_name: String) -> Node3D:
 func set_battle(b: Dictionary) -> void:
 	_ensure_ready()
 	_battle = b
-	for root_node: Node3D in [_terrain_root, _decor_root, _unit_root, _fx_root, _trajectory_root]:
+	for root_node: Node3D in [_terrain_root, _decor_root, _unit_root, _fx_root, _trajectory_root, _objective_root]:
 		_clear(root_node)
 	for child: Node in _mark_root.get_children():
 		if child != _selection and child != _hover:
-			child.free()
+			_retire(child)
 	_units.clear()
+	_objective_key = ""
+	_floating_cards.clear()
 	_prop_slots.clear()
 	_torches.clear()
 	_particles.clear()
@@ -208,6 +216,7 @@ func sync(b: Dictionary) -> void:
 	_ensure_ready()
 	_battle = b
 	_reload_resources()
+	_sync_objectives()
 	# A rules refresh returns every actor to its real tile after story staging.
 	_cinematic_active = false
 	_cinematic_until = 0.0
@@ -236,7 +245,7 @@ func sync(b: Dictionary) -> void:
 		if not live.has(id):
 			var old: Dictionary = _units[id]
 			var node: Node3D = old["node"]
-			node.free()
+			_retire(node)
 			_units.erase(id)
 	if _units.has(_selected_id):
 		var entry: Dictionary = _units[_selected_id]
@@ -250,7 +259,7 @@ func highlight(cells: Dictionary) -> void:
 	_ensure_ready()
 	for child: Node in _mark_root.get_children():
 		if child != _selection and child != _hover:
-			child.free()
+			_retire(child)
 	for key: Variant in cells:
 		var value: Variant = cells[key]
 		var x: int = -1
@@ -439,6 +448,10 @@ func _process(delta: float) -> void:
 	_update_camera(dt)
 	_process_units(dt)
 	_process_effects(dt)
+	for card: Dictionary in _floating_cards:
+		var card_node: Node3D = card["node"]
+		card_node.position.y = float(card["height"]) + sin(_clock * 2.2) * 0.08
+		card_node.rotation.y = _clock * 0.6
 	for torch: Dictionary in _torches:
 		var light: OmniLight3D = torch["light"]
 		var phase: float = float(torch["phase"])
@@ -677,7 +690,7 @@ func _prop(kind: String, pos: Vector3, size: float) -> Node3D:
 	_prop_slots.append(slot)
 	var model: PackedScene = _model(kind)
 	if model != null:
-		holder.add_child(model.instantiate())
+		holder.add_child(_instantiate_model(model))
 		slot["loaded"] = true
 	else:
 		_prop_fallback(holder, kind)
@@ -791,6 +804,85 @@ func _build_weather(map: Dictionary, w: int, d: int) -> void:
 	_particles.append(particle)
 	particle.emitting = bool(_settings.get("particles", true))
 
+func _sync_objectives() -> void:
+	var signature: String = JSON.stringify([_battle.get("cards", []), _battle.get("chest", {}), _battle.get("flags", {}).get("chest", false), _battle.get("flags", {}).get("chest_open", false), _battle.get("level_index", 0), _battle.get("goal", {})])
+	if signature == _objective_key:
+		return
+	_objective_key = signature
+	_clear(_objective_root)
+	_floating_cards.clear()
+	var map: Dictionary = _battle.get("map", {})
+	var cards: Array = _battle.get("cards", [])
+	for raw: Variant in cards:
+		if raw is Dictionary:
+			var card: Dictionary = raw
+			var x: int = int(card.get("x", -1))
+			var z: int = int(card.get("z", -1))
+			if _inside(x, z):
+				var color: Color = ELEMENT_COLORS.get("light", Color("ffe2a1"))
+				var type: String = str(card.get("type", "power"))
+				if type == "magic":
+					color = ELEMENT_COLORS["water"]
+				elif type == "speed":
+					color = ELEMENT_COLORS["wind"]
+				var diamond: MeshInstance3D = _diamond(_objective_root, color)
+				diamond.position = Vector3(x, _height(x, z) + 0.6, z)
+				_floating_cards.append({"node": diamond, "height": diamond.position.y})
+	var chest: Dictionary = _battle.get("chest", {})
+	var chest_open: bool = bool(_battle.get("flags", {}).get("chest_open", false)) or bool(_battle.get("flags", {}).get("chest", false))
+	if not chest_open and not chest.is_empty():
+		_add_objective_model("chest", int(chest.get("x", -1)), int(chest.get("z", -1)), Color("e4b866"))
+	var goal: Dictionary = _battle.get("goal", {})
+	var gate: Dictionary = goal.get("gate", {}) if goal.get("gate", {}) is Dictionary else {}
+	if not gate.is_empty():
+		_add_objective_model("gate", int(gate.get("x", 12)), int(gate.get("z", 7)), Color("f3c86e"))
+	elif int(_battle.get("level_index", 0)) == 3:
+		_add_objective_model("gate", 12, 7, Color("f3c86e"))
+	elif int(_battle.get("level_index", 0)) == 2:
+		var width: int = int(map.get("width", 1))
+		var depth: int = int(map.get("height", 1))
+		_add_objective_model("exit", width / 2, depth - 2, Color("99e6c0"))
+
+func _add_objective_model(kind: String, x: int, z: int, color: Color) -> void:
+	if not _inside(x, z):
+		return
+	var holder: Node3D = Node3D.new()
+	holder.position = Vector3(x, _height(x, z), z)
+	_objective_root.add_child(holder)
+	var model: PackedScene = _model(kind)
+	if model != null:
+		holder.add_child(_instantiate_model(model))
+	else:
+		if kind == "chest":
+			var box: MeshInstance3D = _box(holder, Vector3(0.55, 0.35, 0.42), _material("chest_marker", color))
+			box.position.y = 0.18
+			var lid: MeshInstance3D = _box(holder, Vector3(0.59, 0.08, 0.46), _material("chest_lid", color.lightened(0.18)))
+			lid.position.y = 0.4
+		else:
+			var ring: MeshInstance3D = _ring(holder, 0.38, color, 0.045)
+			ring.position.y = 0.04
+			var beam: MeshInstance3D = _box(holder, Vector3(0.04, 1.2, 0.04), _material("goal_beam", color, true, 2.0))
+			beam.position.y = 0.6
+	var label: Label3D = Label3D.new()
+	label.text = "宝箱" if kind == "chest" else ("城门" if kind == "gate" else "出口")
+	label.position.y = 1.25
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 26
+	label.pixel_size = 0.007
+	label.modulate = color
+	label.outline_size = 6
+	label.outline_modulate = Color("182431")
+	if _font != null:
+		label.font = _font
+	holder.add_child(label)
+
+func _diamond(parent: Node3D, color: Color) -> MeshInstance3D:
+	var mesh: PrismMesh = PrismMesh.new()
+	mesh.size = Vector3(0.25, 0.5, 0.25)
+	mesh.left_to_right = 0.18
+	return _mesh(parent, mesh, _material("card_" + color.to_html(), color, true, 1.2))
+
+
 func _queue_movement(event: Dictionary) -> void:
 	var id: String = str(event.get("actor", ""))
 	if not _units.has(id):
@@ -874,7 +966,7 @@ func _process_effects(dt: float) -> void:
 		entry["age"] = age
 		var life: float = float(entry["life"])
 		if age >= life:
-			node.free()
+			_retire(node)
 			_effects.remove_at(i)
 			continue
 		var fraction: float = age / life
@@ -977,7 +1069,7 @@ func _reload_resources() -> void:
 		if model != null:
 			var holder: Node3D = slot["node"]
 			_clear(holder)
-			holder.add_child(model.instantiate())
+			holder.add_child(_instantiate_model(model))
 			slot["loaded"] = true
 
 func _texture(path: String) -> Texture2D:
@@ -1000,6 +1092,9 @@ func _model(kind: String) -> PackedScene:
 	if scene != null:
 		_models[kind] = scene
 	return scene
+
+func _instantiate_model(scene: PackedScene) -> Node:
+	return scene.instantiate()
 
 func _terrain_material(kind: String) -> StandardMaterial3D:
 	var color: Color = TERRAIN_COLORS.get(kind, Color.WHITE)
@@ -1075,4 +1170,37 @@ func _mesh(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
 
 func _clear(node: Node) -> void:
 	for child: Node in node.get_children():
-		child.free()
+		_retire(child)
+
+func _retire(node: Node) -> void:
+	if node is Node3D:
+		(node as Node3D).hide()
+	var parent: Node = node.get_parent()
+	if parent != null:
+		parent.remove_child(node)
+	_retired_nodes.append(node)
+	_dispose_after_render(node)
+
+func _dispose_after_render(node: Node) -> void:
+	for frame: int in range(3):
+		if DisplayServer.get_name() == "headless":
+			await get_tree().process_frame
+		else:
+			await RenderingServer.frame_post_draw
+	if is_instance_valid(node) and _retired_nodes.has(node):
+		_retired_nodes.erase(node)
+		node.free()
+
+func shutdown() -> void:
+	if _shutting_down:
+		return
+	_shutting_down = true
+	set_process(false)
+	set_process_unhandled_input(false)
+	for node: Node in _retired_nodes:
+		if is_instance_valid(node):
+			node.free()
+	_retired_nodes.clear()
+
+func _exit_tree() -> void:
+	shutdown()

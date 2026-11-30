@@ -34,7 +34,11 @@ cursor、confirm、cancel、menu、stepGrass、stepStone、stepWater、sword、a
 
 ## 字体与第三方
 
-Noto Sans SC（Google/Noto，OFL 1.1）作为主字体，构建中从完整源字体扫描所有实际中文文本，输出子集woff2并保留版权。Three.js MIT；构建工具依赖许可随源码包保留。授权记录最终集中CREDITS.md，第三方下载放隔离目录，不执行所下载脚本。
+Noto Sans SC（Google/Noto，OFL 1.1）作为主字体，构建中从完整源字体扫描所有实际中文文本，输出子集OTF并保留版权。Godot及运行时依赖完整许可证可在游戏内制作人员页查看；Blender仅作为制作工具。授权记录集中CREDITS.md，第三方下载放隔离目录，不执行所下载脚本。
+
+## 已生成并检验的实际数量
+
+assets/assets-manifest.json共113项原创资源：20角色/职业图集（含通用队长、乡民）、33三表情头像、11地表纹理、8音乐、32音效、9GLB模型。tests/assets_report.json逐项记录颜色、透明、尺寸、帧变化、WAV峰值/RMS和模型几何。字体与剧情JSON另有font_report/story_report，不混入原创美术计数。
 
 ## 验证清单
 

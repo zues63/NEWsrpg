@@ -286,6 +286,19 @@ func cleanup_slot(slot: String) -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func test_outcomes() -> bool:
+	for difficulty: String in ["easy","normal","hard"]:
+		var rescue: Dictionary=arena()
+		rescue.difficulty=difficulty
+		var hero: Dictionary=add_unit(rescue,"shen","swordsman","player",2,2)
+		var optional: Dictionary=add_unit(rescue,"ruan","rogue","player",3,2)
+		add_unit(rescue,"opponent","knight","enemy",8,8)
+		optional.hp=0
+		optional.down=1
+		optional.ready_at=0
+		rescue.active_id=hero.id
+		C.end_turn(rescue)
+		check(optional.removed,"expired optional ally removed")
+		check(optional.dead==(difficulty!="easy"),"optional ally permadeath by difficulty")
 	for i in range(5):
 		var c: Dictionary = C.new_campaign("easy")
 		c.chapter = i
@@ -470,6 +483,7 @@ func test_campaigns() -> bool:
 			for index in range(5):
 				if index==2:
 					check(C.choose_route(c,route).ok,"real progression route "+route)
+					check(C.roster_unit(c,"shen").alignment==route,"choice changes hero alignment")
 					var departed: String = "tang" if route=="order" else "lu"
 					check(C.roster_unit(c,departed).departed and not c.deployed.has(departed),"route departure")
 					check(c.deployed.has("su" if route=="order" else "ye"),"route join")

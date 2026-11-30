@@ -53,12 +53,17 @@ var log_box: RichTextLabel
 var order_box: HBoxContainer
 var debug_game: bool = false
 var auto_test: bool = false
+var capture_root: String = "res://tests/screenshots"
 var previous_focus: Control
 
 func _ready() -> void:
 	debug_game = OS.get_cmdline_user_args().has("--debug-game")
 	auto_test = OS.get_cmdline_user_args().has("--autotest")
+	if not OS.has_feature("editor"): capture_root="user://verification"
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture-dir="): capture_root=arg.trim_prefix("--capture-dir=")
 	settings.merge(S.load_settings(), true)
+	sanitize_settings()
 	if auto_test:
 		settings["fullscreen"] = false
 	stories = JSON.parse_string(FileAccess.get_file_as_string("res://assets/story.json"))
@@ -106,6 +111,21 @@ func _ready() -> void:
 	show_title()
 	if auto_test:
 		call_deferred("run_visual_test")
+
+func sanitize_settings() -> void:
+	for key: String in DEFAULTS:
+		var expected: int=typeof(DEFAULTS[key])
+		var actual: int=typeof(settings.get(key))
+		if expected in [TYPE_INT,TYPE_FLOAT]:
+			if actual not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(settings[key])): settings[key]=DEFAULTS[key]
+		elif actual!=expected: settings[key]=DEFAULTS[key]
+	settings.resolution=clampi(int(settings.resolution),0,2)
+	settings.crt=clampi(int(settings.crt),0,3)
+	settings.text_speed=clampf(float(settings.text_speed),10,180)
+	settings.animation_speed=clampf(float(settings.animation_speed),0.5,3)
+	settings.brightness=clampf(float(settings.brightness),0.65,1.5)
+	for key: String in ["master","music","sfx","scanline","curvature","vignette","aberration","mask_strength","flicker","noise"]:
+		settings[key]=clampf(float(settings[key]),0,1)
 
 func box(color: Color, border: Color = Color.TRANSPARENT, width: int = 1) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
@@ -237,6 +257,7 @@ func show_title() -> void:
 	view.set_battle(battle)
 	view.focus_tile(6,6)
 	audio.music("title")
+	audio.weather("clear")
 	audio.duck(false)
 	var v: VBoxContainer = panel_at(ui,Rect2(0,0,0.37,1),Vector4(42,24,-12,-24))
 	heading(v,"一部关于选择与代价的战棋史诗","灰　冠","余 烬 誓 约")
@@ -294,6 +315,7 @@ func open_modal(title: String, width: int = 800) -> VBoxContainer:
 	center.add_child(modal)
 	var v := VBoxContainer.new()
 	modal.add_child(v)
+	audio.sfx("menu")
 	v.add_child(label(title,30,GOLD))
 	var sep := HSeparator.new()
 	v.add_child(sep)
@@ -302,6 +324,7 @@ func open_modal(title: String, width: int = 800) -> VBoxContainer:
 func close_modal() -> void:
 	if not is_instance_valid(modal_root):
 		return
+	if is_instance_valid(modal): audio.sfx("cancel")
 	for child: Node in modal_root.get_children():
 		modal_root.remove_child(child)
 		child.queue_free()
@@ -315,7 +338,7 @@ func close_modal() -> void:
 
 func show_new_game() -> void:
 	var v: VBoxContainer = open_modal("选择旅途的重量",660)
-	v.add_child(label("难度可以在游戏中调低。每种难度都包含完整剧情。",18,MUTED))
+	v.add_child(label("难度可以在游戏中调低。每种难度都包含完整剧情。\n主线关键人物计时后撤退；可选同伴阮渡在普通/困难会永久阵亡。",18,MUTED))
 	button("简单　｜　敌军较弱 · 8次回溯 · 无永久阵亡",func() -> void: start_game("easy"),v)
 	button("普通　｜　标准战术 · 3次回溯 · 非关键角色会阵亡",func() -> void: start_game("normal"),v)
 	button("困难　｜　精锐敌军 · 1次回溯 · 更积极的进攻",func() -> void: start_game("hard"),v)
@@ -336,6 +359,7 @@ func show_world() -> void:
 	campaign["phase"] = "world"
 	clear_ui()
 	audio.music("world")
+	audio.weather("clear")
 	audio.duck(false)
 	var map: Control=load("res://game/world_map.gd").new()
 	map.anchor_left=0.39
@@ -420,10 +444,14 @@ func select_route(route: String) -> void:
 	play_scenes([route+"3"],show_deployment)
 
 func show_deployment() -> void:
+	campaign.flags["briefed_%d" % int(campaign.chapter)]=true
 	show_camp("出战")
 
 func start_battle() -> void:
 	close_modal()
+	if not auto_test and not campaign.flags.get("briefed_%d" % int(campaign.chapter),false):
+		begin_chapter(int(campaign.chapter))
+		return
 	campaign["phase"] = "world"
 	if not auto_test and not S.save_slot("auto",campaign):
 		toast("战前自动存档失败，请检查存储空间")
@@ -437,6 +465,7 @@ func start_battle() -> void:
 	view.set_battle(battle)
 	screen = "battle"
 	audio.music("boss" if int(campaign.chapter)==4 else "battle")
+	audio.weather(str(battle.map.weather))
 	audio.duck(false)
 	mode = "move"
 	chosen_skill = "attack"
@@ -561,9 +590,10 @@ func format_log(entry) -> String:
 		"attack": return actor+"向"+target+"发动攻击。"
 		"cast": return actor+"施展技能。"
 		"hit": return (target+"闪避了攻击。") if amount==0 else "%s受到%d点伤害。" % [target,amount]
+		"critical": return actor+"打出了暴击。"
 		"heal": return "%s恢复%d点生命。" % [target,amount]
 		"down": return target+"倒地，救援计时开始。"
-		"card": return actor+"拾取了增益卡片。"
+		"card": return actor+("打开物资箱，获得80金币。" if str(entry.get("element",""))=="gold" else "拾取了增益卡片。")
 		"recruit": return target+ ("接受了说服，加入我方。" if amount>0 else "拒绝了说服。")
 		"level": return "%s升至%d级。" % [actor,amount]
 		"phase": return "祁衡扯下了灰冠，进入暗之阶段。"
@@ -573,7 +603,7 @@ func format_log(entry) -> String:
 	return actor+"完成行动。"
 
 func element_name(id: String) -> String:
-	return {"wind":"风","fire":"火","earth":"地","water":"水","light":"光","dark":"暗"}.get(id,id)
+	return {"none":"无","wind":"风","fire":"火","earth":"地","water":"水","light":"光","dark":"暗"}.get(id,id)
 
 func alignment_name(id: String) -> String:
 	return {"order":"秩序","neutral":"中立","chaos":"混沌"}.get(id,id)
@@ -604,23 +634,38 @@ func on_hover(x: int,z: int) -> void:
 		return
 	var tile: Dictionary = battle.map.tiles[z*int(battle.map.width)+x]
 	var terrain: Dictionary = D.TERRAINS[tile.type]
-	terrain_label.text = "%s · 高度%d · 移动%s · %s" % [terrain.name,tile.h,str(terrain.get("cost",1)),str(terrain.get("effect",""))]
+	var detail: String=""
+	for u: Dictionary in battle.units:
+		if int(u.x)==x and int(u.z)==z and not u.get("removed",false):
+			detail="　｜　%s HP %d/%d MP%d" % [u.name,u.hp,C.stats(u).hp,u.mp]
+			if int(u.hp)<=0:detail+=" 救援倒计时%d" % int(u.down)
+			break
+	terrain_label.text = "%s · 高度%d · 移动%s · %s%s" % [terrain.name,tile.h,str(terrain.get("cost",1)),str(terrain.get("effect","")),detail]
 
 func on_tile(x: int,z: int) -> void:
 	if not player_control():
 		return
 	var u: Dictionary = active()
 	if mode=="move":
+		var occupant: Dictionary=C.occupant(battle,x,z,str(u.id))
+		if not occupant.is_empty() and occupant.team=="enemy":
+			chosen_skill="attack"
+			mode="action"
+			show_forecast(occupant)
+			return
 		var result: Dictionary = C.move_unit(battle,u,x,z)
 		if result.ok:
 			after_action(result.events)
 		else:
 			toast(str(result.reason))
 		return
-	for target: Dictionary in battle.units:
-		if int(target.x)==x and int(target.z)==z and not target.get("removed",false):
-			show_forecast(target)
-			return
+	var choices: Array=battle.units.filter(func(candidate: Dictionary) -> bool: return int(candidate.x)==x and int(candidate.z)==z and not candidate.get("removed",false))
+	choices.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+		var revive: bool=chosen_skill=="revive_item" or str(D.SKILLS.get(chosen_skill,{}).get("type",""))=="revive"
+		return int(a.hp)<int(b.hp) if revive else int(a.hp)>int(b.hp))
+	for target: Dictionary in choices:
+		show_forecast(target)
+		return
 	toast("请选中一个单位")
 
 func show_forecast(target: Dictionary) -> void:
@@ -636,6 +681,7 @@ func show_forecast(target: Dictionary) -> void:
 		forecast_box.add_child(label("成功率　%d%%" % int(p.hit),26,GOLD))
 		forecast_box.add_child(label("恢复生命　%d" % int(p.heal) if int(p.heal)>0 else "预计伤害　%d" % int(p.damage),23))
 		forecast_box.add_child(label("预计击倒" if p.kill else "消耗法力　%d" % int(D.SKILLS.get(chosen_skill,{}).get("mp",0)),18,RED if p.kill else MUTED))
+		if int(p.critical)>0: forecast_box.add_child(label("暴击率　%d%%　（额外伤害不计入预测）" % int(p.critical),15,MUTED))
 		button("确认执行",execute_target,forecast_box)
 	else:
 		forecast_box.add_child(label(str(p.reason),20,RED))
@@ -667,12 +713,14 @@ func play_event_sounds(events: Array) -> void:
 			"attack":
 				var actor: Dictionary=unit_by_id(str(event.get("actor","")))
 				sound="arrow" if not actor.is_empty() and str(actor.class_id) in ["archer","star"] else "sword"
-			"cast": sound=str(event.get("element","light"))
+			"cast":
+				sound=str(event.get("element","light"))
+				if sound=="none": sound="shield"
 			"hit":
 				if int(event.get("amount",0))==0: sound="dodge"
 			"heal": sound="heal"
 			"down": sound="down"
-			"card": sound="card"
+			"card": sound="coin" if str(event.get("element",""))=="gold" else "card"
 			"recruit": sound="persuadeOk" if int(event.get("amount",0))>0 else "persuadeNo"
 			"level": sound="level"
 			"critical": sound="critical"
@@ -778,6 +826,7 @@ func resolve_battle() -> void:
 	screen = "result"
 	clear_ui()
 	audio.music(result)
+	audio.sfx(result)
 	var v: VBoxContainer = panel_at(ui,Rect2(0.28,0.22,0.44,0.56))
 	if result=="victory":
 		heading(v,"战役结束","胜利并非终点","让活下来的人，把名字写回名册。")
@@ -820,7 +869,8 @@ func next_scene() -> void:
 	dialogue_lines = []
 	for line: Dictionary in stories[dialogue_scene].lines:
 		var cond: String = str(line.get("condition","always"))
-		var recruited: bool = bool(campaign.get("flags",{}).get("recruited",false))
+		var recruit: Dictionary=C.roster_unit(campaign,"ruan")
+		var recruited: bool = bool(campaign.get("flags",{}).get("recruited",false)) and not recruit.get("dead",false)
 		if cond=="recruited" and not recruited:
 			continue
 		if cond=="not_recruited" and recruited:
@@ -917,12 +967,14 @@ func show_history() -> void:
 	focus_first(modal)
 
 func show_camp(tab: String = "队伍") -> void:
+	if not campaign.is_empty() and int(campaign.chapter)>=5 and tab=="出战": return
 	close_modal()
 	screen="camp"
 	campaign["phase"]="camp"
 	camp_tab=tab
 	clear_ui()
 	audio.music("story")
+	audio.weather("clear")
 	audio.duck(false)
 	var all: VBoxContainer = panel_at(ui,Rect2(0.035,0.035,0.93,0.93),Vector4(0,0,0,0))
 	var header: HBoxContainer = row(all)
@@ -1033,7 +1085,9 @@ func fill_camp(v: VBoxContainer,u: Dictionary,tab: String) -> void:
 			if int(campaign.chapter)>=2: v.add_child(label("断碑峡之证：军粮护运契约盖着外邦印记。每一次转运都增加利息，战争越久，饥饿的人欠得越多。",20))
 			if not str(campaign.route).is_empty(): v.add_child(label("苇湾之决："+route_name()+"。一位旧友离开，一位新的同行者加入。没有人能以救下的生命抵销另一边的损失。",20))
 			if int(campaign.chapter)>=4: v.add_child(label("霜阶堡之证：沈烬的父亲沈砚不是王族，而是拒绝销毁原账的御史。圣灯摄政祁衡把可预测的债务看得比不可预测的人心更重要。",20))
-			v.add_child(label("招募记录："+("阮渡已自愿解甲，加入队伍。" if campaign.flags.get("recruited",false) else "尚未取得阮渡的信任。"),20,MUTED))
+			var ruan: Dictionary=C.roster_unit(campaign,"ruan")
+			var recruitment_text: String="阮渡已在战役中阵亡。" if ruan.get("dead",false) else ("阮渡已自愿解甲，加入队伍。" if campaign.flags.get("recruited",false) else "尚未取得阮渡的信任。")
+			v.add_child(label("招募记录："+recruitment_text,20,MUTED))
 
 func report_result(result) -> void:
 	if result is Dictionary:
@@ -1049,7 +1103,7 @@ func show_saves(can_save: bool) -> void:
 		var saved: Dictionary=S.load_slot(slot)
 		var r: HBoxContainer=row(v)
 		var text: String=("战前自动" if slot=="auto" else "手动档 "+slot)
-		text += "　空" if saved.is_empty() else "　第%d战 · %s" % [mini(5,int(saved.chapter)+1),str(saved.get("route","未抉择"))]
+		text += "　空" if saved.is_empty() else "　第%d战 · %s" % [mini(5,int(saved.chapter)+1),str({"order":"秩序","chaos":"混沌","":"未抉择"}.get(saved.get("route",""),"未抉择"))]
 		var l: Label=label(text,19)
 		l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		r.add_child(l)
@@ -1311,8 +1365,8 @@ func capture(path: String) -> void:
 
 func run_visual_test() -> void:
 	await get_tree().create_timer(2.0).timeout
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://tests/screenshots"))
-	await capture("res://tests/screenshots/title.png")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(capture_root))
+	await capture(capture_root+"/title.png")
 	for i: int in 5:
 		campaign=C.new_campaign("easy")
 		if i>=2:
@@ -1325,28 +1379,28 @@ func run_visual_test() -> void:
 		show_battle_ui()
 		set_process(false)
 		await get_tree().create_timer(1.5).timeout
-		await capture("res://tests/screenshots/level%d.png" % (i+1))
+		await capture(capture_root+"/level%d.png" % (i+1))
 	for preset: int in 4:
 		set_crt(preset)
 		await get_tree().create_timer(0.25).timeout
-		await capture("res://tests/screenshots/crt%d.png" % preset)
+		await capture(capture_root+"/crt%d.png" % preset)
 	set_crt(0)
 	show_camp("成长")
 	await get_tree().create_timer(0.3).timeout
-	await capture("res://tests/screenshots/camp.png")
+	await capture(capture_root+"/camp.png")
 	show_settings()
 	await get_tree().create_timer(0.3).timeout
-	await capture("res://tests/screenshots/settings.png")
+	await capture(capture_root+"/settings.png")
 	close_modal()
 	set_process(false)
 	show_world()
 	await get_tree().create_timer(0.3).timeout
-	await capture("res://tests/screenshots/world.png")
+	await capture(capture_root+"/world.png")
 	play_scenes(["pre5"],show_world)
 	shown_chars=2000
 	dialogue_text.visible_characters=-1
 	await get_tree().create_timer(0.4).timeout
-	await capture("res://tests/screenshots/dialogue.png")
+	await capture(capture_root+"/dialogue.png")
 	print("VISUAL_TEST_COMPLETE")
 	audio.shutdown()
 	await get_tree().create_timer(0.15).timeout

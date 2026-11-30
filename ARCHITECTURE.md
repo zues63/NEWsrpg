@@ -9,6 +9,7 @@ Godot 4.7.2 / GDScript / Forward+，Windows x86_64。无C#运行依赖。纯规�
 - `game/save.gd` class_name Saves：static save_slot(slot:String,c:Dictionary)->bool、load_slot(slot)->Dictionary、save_settings(dict)、load_settings()->Dictionary。user://原子tmp+bak，版本校验。
 - `game/view.gd` class_name BattleView extends Node3D：set_battle(b)、sync(b)、highlight(cells:Dictionary)、select_unit(u)、trajectory(a,t,valid)、effect(events:Array)、rotate_camera(dir:int)、zoom_camera(delta:float)、focus_tile(x,z)、apply_settings(s)、cinematic(char_id,emotion,index)。信号tile_clicked(x:int,z:int)、tile_hovered(x:int,z:int)。
 - `game/audio.gd` class_name GameAudio extends Node：music(id)、sfx(id)、apply_settings(s)、duck(bool)。
+- `game/world_map.gd`：Control绘制地理轮廓、水系、山脊与五个可达节点。
 - `game/main.gd` extends Node：游戏流程、Control UI、剧情演出、营地、设置；规则更新后刷新HUD，不每帧重建。
 - `assets/story.json`：STORY.md编译出的scene字典，每个scene含meta:String和lines:Array[{speaker,text,id}]。
 
@@ -27,6 +28,8 @@ GameData.CLASSES[class_id]至少含name,base,growth,move,jump,delay,skills:Array
 ## 资源协议
 
 `res://assets/sprites/{char_id或class_id}.png`：768×192（32×48单帧，24列、4行；idle/walk/attack/cast/hit/down各4列，行北东南西）。头像`res://assets/portraits/{char_id}-{normal|angry|sad}.png`96×96。纹理`res://assets/tiles/{type}.png`32×32。音乐`res://assets/audio/{title|world|story|tension|battle|boss|victory|defeat}.wav`，SFX `res://assets/audio/sfx_{id}.wav`。字体`res://assets/fonts/grey-crown.otf`（子集）与OFL许可证。
+
+追加公共API：Core.action_range复用preview计算精确范围；Core.lower_difficulty更新战斗及回溯历史；Core.set_deployed、reset_skills；BattleView.end_cinematic恢复镜头和舞台位置；Saves.last_error/used_backup告知恢复情况。Settings入口做类型与范围规范化，防坏配置导致索引错误。
 
 ## 验证
 

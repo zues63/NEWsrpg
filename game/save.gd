@@ -11,7 +11,7 @@ static func slot_path(slot: String) -> String:
 	return "user://save_" + slot + ".json"
 
 static func _valid(c: Dictionary) -> bool:
-	if int(c.get("version",0))!=VERSION:
+	if typeof(c.get("version")) not in [TYPE_INT,TYPE_FLOAT] or int(c.get("version",0))!=VERSION:
 		last_error = "存档版本不兼容"
 		return false
 	for key: String in ["chapter","route","difficulty","roster","deployed","inventory","gold","flags","read","log","phase"]:
@@ -21,8 +21,15 @@ static func _valid(c: Dictionary) -> bool:
 	if not c.roster is Array or not c.deployed is Array or not c.inventory is Dictionary or not c.flags is Dictionary or not c.read is Array or not c.log is Array:
 		last_error = "存档字段类型错误"
 		return false
-	if int(c.chapter)<0 or int(c.chapter)>5 or int(c.gold)<0 or not ["","order","chaos"].has(c.route) or not ["easy","normal","hard"].has(c.difficulty):
+	for key: String in ["chapter","gold"]:
+		if typeof(c[key]) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(c[key])):
+			last_error="存档数值字段错误"
+			return false
+	if int(c.chapter)<0 or int(c.chapter)>5 or int(c.gold)<0 or int(c.gold)>100000000 or not ["","order","chaos"].has(c.route) or not ["easy","normal","hard"].has(c.difficulty):
 		last_error = "存档进度或路线无效"
+		return false
+	if c.roster.is_empty() or c.roster.size()>50 or c.deployed.is_empty() or c.deployed.size()>6 or not c.deployed.has("shen"):
+		last_error="编队人数或主角无效"
 		return false
 	var ids: Dictionary = {}
 	for entry in c.roster:
@@ -30,21 +37,42 @@ static func _valid(c: Dictionary) -> bool:
 			last_error = "角色档案损坏"
 			return false
 		var u: Dictionary = entry
-		for key: String in ["id","char_id","class_id","base","growth","allocated","equipment","skills","level","hp","mp","xp","points","sp"]:
+		for key: String in ["id","char_id","name","class_id","team","x","z","facing","base","growth","allocated","equipment","skills","skill_spent","status","ready_at","down","removed","moved","acted","element","alignment","ai","boss","recruitable","dead","retreated","affinity","level","hp","mp","xp","points","sp"]:
 			if not u.has(key):
 				last_error = "角色缺少字段："+key
+				return false
+		for key: String in ["level","hp","mp","xp","points","sp","x","z","facing","ready_at","down","affinity"]:
+			if typeof(u[key]) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(u[key])) or absf(float(u[key]))>10000000:
+				last_error="角色数值无效"
+				return false
+		for key: String in ["id","char_id","name","class_id","team","element","alignment","ai"]:
+			if not u[key] is String:
+				last_error="角色文字字段无效"
 				return false
 		if ids.has(u.id) or not GameData.CLASSES.has(u.class_id) or int(u.level)<1 or int(u.level)>12:
 			last_error = "角色身份或等级无效"
 			return false
 		ids[u.id] = true
-		for key: String in ["base","growth","allocated","equipment","skills"]:
+		for key: String in ["base","growth","allocated","equipment","skills","skill_spent","status"]:
 			if not u[key] is Dictionary:
 				last_error = "角色属性格式错误"
 				return false
 		for attr: String in GameData.ATTRIBUTES:
 			if not u.base.has(attr) or not u.growth.has(attr) or not u.allocated.has(attr):
 				last_error = "角色属性不完整"
+				return false
+		for slot: String in ["weapon","armor","accessory"]:
+			if not u.equipment.has(slot):
+				last_error="装备栏不完整"
+				return false
+		for group: String in ["base","growth","allocated"]:
+			for value in u[group].values():
+				if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(value)) or float(value)<0 or float(value)>10000:
+					last_error="属性数值无效"
+					return false
+		for skill in u.skills:
+			if not GameData.SKILLS.has(skill) or typeof(u.skills[skill]) not in [TYPE_INT,TYPE_FLOAT] or int(u.skills[skill])<0 or int(u.skills[skill])>3:
+				last_error="技能数据无效"
 				return false
 		for item in u.equipment.values():
 			if item!="" and not GameData.ITEMS.has(item):
@@ -54,8 +82,16 @@ static func _valid(c: Dictionary) -> bool:
 		if not ids.has(id):
 			last_error = "编队含未知角色"
 			return false
+	for line in c.log:
+		if not line is Dictionary or not line.get("speaker") is String or not line.get("text") is String:
+			last_error="对话记录无效"
+			return false
+	for line in c.read:
+		if not line is String:
+			last_error="已读记录无效"
+			return false
 	for item in c.inventory:
-		if not GameData.ITEMS.has(item) or int(c.inventory[item])<0:
+		if not GameData.ITEMS.has(item) or typeof(c.inventory[item]) not in [TYPE_INT,TYPE_FLOAT] or int(c.inventory[item])<0:
 			last_error = "背包物品无效"
 			return false
 	return true

@@ -8,6 +8,8 @@ var cache: Dictionary = {}
 var active: int = 0
 var faded: Tween
 var ducked: bool = false
+var ambient: AudioStreamPlayer
+var weather_id: String=""
 
 func _ready() -> void:
 	for bus_name: String in ["Music", "SFX"]:
@@ -22,6 +24,10 @@ func _ready() -> void:
 		p.bus = &"Music"
 		add_child(p)
 		players.append(p)
+	ambient=AudioStreamPlayer.new()
+	ambient.bus=&"SFX"
+	ambient.volume_db=-16.0
+	add_child(ambient)
 	for i: int in 12:
 		var p := AudioStreamPlayer.new()
 		p.bus = &"SFX"
@@ -83,7 +89,26 @@ func duck(value: bool) -> void:
 	if not players.is_empty():
 		create_tween().tween_property(players[active], "volume_db", -7.0 if value else 0.0, 0.35)
 
+func weather(id: String) -> void:
+	if id==weather_id: return
+	weather_id=id
+	ambient.stop()
+	ambient.stream=null
+	if DisplayServer.get_name()=="headless": return
+	if id not in ["rain","snow"]: return
+	var source: AudioStream=_stream("sfx_"+id)
+	if source is AudioStreamWAV:
+		var loop: AudioStreamWAV=source.duplicate()
+		loop.loop_mode=AudioStreamWAV.LOOP_FORWARD
+		loop.loop_begin=0
+		loop.loop_end=int(loop.get_length()*loop.mix_rate)
+		ambient.stream=loop
+		ambient.play()
+
 func shutdown() -> void:
+	if is_instance_valid(ambient):
+		ambient.stop()
+		ambient.stream=null
 	if faded and faded.is_valid(): faded.kill()
 	for p: AudioStreamPlayer in players+effects:
 		if is_instance_valid(p):

@@ -1,0 +1,31 @@
+{
+	"build": "Godot editor headless",
+	"note": "CPU rule timings only; no GPU or player responsiveness claim",
+	"samples": [
+		{
+			"map": 1,
+			"one_ai_turn_ms": 20.771,
+			"reachable_ms_average": 1.08785
+		},
+		{
+			"map": 2,
+			"one_ai_turn_ms": 9.977,
+			"reachable_ms_average": 0.99495
+		},
+		{
+			"map": 3,
+			"one_ai_turn_ms": 22.518,
+			"reachable_ms_average": 1.0997
+		},
+		{
+			"map": 4,
+			"one_ai_turn_ms": 17.962,
+			"reachable_ms_average": 1.04575
+		},
+		{
+			"map": 5,
+			"one_ai_turn_ms": 19.477,
+			"reachable_ms_average": 1.18995
+		}
+	]
+}

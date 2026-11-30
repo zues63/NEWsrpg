@@ -159,6 +159,8 @@ static func create_battle(c: Dictionary, index: int) -> Dictionary:
 			enemies = [[D.CHARACTERS[old_friend].class_id,5,12,3,"guard",old_friend],["knight",4,10,5,"guard"],["knight",4,13,6,"guard"],["knight",4,5,5,"defend"],["archer",4,4,3,"defend"],["archer",4,10,2,"defend"],["cleric",4,12,2,"guard"]]
 		4:
 			enemies = [["oath",6,8,1,"guard","qi"],["oath",5,6,5,"guard"],["oath",5,9,5,"guard"],["mage",5,4,4,"defend"],["mage",5,11,4,"defend"],["cleric",5,8,3,"guard"]]
+			if roster.size()<=5 and c.difficulty!="hard":
+				enemies.remove_at(4)
 	for i in range(enemies.size()):
 		var row: Array = enemies[i]
 		var char_id: String = str(row[5]) if row.size() > 5 else str(row[0])
@@ -584,6 +586,7 @@ static func perform_action(b: Dictionary, u: Dictionary, target: Dictionary, ski
 		if kind=="heal" or kind=="item_heal" or kind=="revive":
 			victim.hp = mini(int(stats(victim).hp),int(victim.hp)+int(prediction.heal))
 			victim.down = 0
+			if kind=="revive": events.append(_event("revive",u,victim,prediction.heal,prediction.element))
 			events.append(_event("heal",u,victim,prediction.heal,prediction.element))
 			earned = true
 		elif kind=="buff":
@@ -594,6 +597,7 @@ static func perform_action(b: Dictionary, u: Dictionary, target: Dictionary, ski
 			var amount: int = int(prediction.damage)
 			if _random(b)<int(prediction.critical):
 				amount = roundi(float(amount)*1.5)
+				events.append(_event("critical",u,victim,amount,prediction.element))
 			victim.status.erase("shield")
 			victim.hp = maxi(0,int(victim.hp)-amount)
 			events.append(_event("hit",u,victim,amount,prediction.element))
@@ -717,7 +721,7 @@ static func _advance(b: Dictionary) -> void:
 			u.ready_at += wt(u)
 			if int(u.down)==0:
 				u.removed = true
-				u.retreated = u.team!="neutral" and (b.difficulty=="easy" or D.CHARACTERS.has(u.char_id))
+				u.retreated = u.team!="neutral" and (b.difficulty=="easy" or (D.CHARACTERS.has(u.char_id) and u.char_id!="ruan"))
 				u.dead = not u.retreated
 			continue
 		u.moved = false
@@ -1014,6 +1018,8 @@ static func finish_battle(c: Dictionary, b: Dictionary) -> Dictionary:
 		else:
 			old.clear()
 			old.merge(persistent)
+	for member: Dictionary in c.roster:
+		if member.get("dead",false): c.deployed.erase(member.id)
 	for u: Dictionary in c.roster:
 		if not u.get("departed",false) and not u.get("dead",false):
 			if not participating.has(u.id):
@@ -1045,6 +1051,8 @@ static func choose_route(c: Dictionary, route: String) -> Dictionary:
 	if int(c.chapter)!=2 or not c.route.is_empty() or not ["order","chaos"].has(route) or c.phase=="battle":
 		return result(false,"当前不能选择路线")
 	c.route = route
+	var hero: Dictionary=roster_unit(c,"shen")
+	if not hero.is_empty(): hero.alignment=route
 	var leaving: String = "tang" if route=="order" else "lu"
 	var joining: String = "su" if route=="order" else "ye"
 	var old: Dictionary = roster_unit(c,leaving)

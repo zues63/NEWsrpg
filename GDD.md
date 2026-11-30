@@ -52,4 +52,6 @@ D-001至D-007的比较与理由集中保存在[DECISIONS.md](DECISIONS.md)。本
 
 ## Change log
 
-0.1：完成初始设计；各功能为designed，不能据此认定已经实现。
+0.2：Godot原生实现与规则/界面/双路线通关测试完成；验收证据见各feature testing.md和ACCEPTANCE.md，真人体验目标与困难整战役仍列为未验证。
+
+0.1：完成初始设计。

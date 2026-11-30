@@ -66,6 +66,13 @@ func run() -> void:
 					await process_frame
 					await process_frame
 			expect(app.screen=="result" and Core.outcome(app.battle)=="victory","actual victory UI")
+			if chapter in [0,1,3,4]:
+				var event_key: String="event%d" % (chapter+1)
+				if chapter==3: event_key+=route
+				var seen: bool=false
+				for id: String in app.campaign.read:
+					if id.begins_with(event_key+"_"): seen=true
+				expect(seen,"midbattle dialogue actually shown "+event_key)
 			if Core.outcome(app.battle)!="victory": break
 			if chapter==2:
 				expect(app.campaign.flags.get("recruited",false),"success-only recruit dialogue flag")

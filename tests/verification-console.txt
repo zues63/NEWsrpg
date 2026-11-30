@@ -1,0 +1,88 @@
+{
+  "checks": {
+    "core-final": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "RESULT passed=4796 failed=0"
+      ]
+    },
+    "flow": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "FLOW_RESULTS errors=0"
+      ]
+    },
+    "ui": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "UI_RESULTS32 checks, 0 errors"
+      ]
+    },
+    "layout": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "LAYOUT_RESULTS controls=504 errors=0"
+      ]
+    },
+    "audio": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "AUDIO_RESULTS errors=0"
+      ]
+    },
+    "resources": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "RESOURCE_RESULTS glyphs=1243 errors=0"
+      ]
+    },
+    "invalid_save": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "INVALID_SAVE_RESULTS cases=6 errors=0"
+      ]
+    },
+    "story_conditions": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "STORY_CONDITION_RESULTS errors=0"
+      ]
+    },
+    "failure_flow": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "FAILURE_FLOW_RESULTS five stages errors=0"
+      ]
+    },
+    "route_configurations": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "ROUTE_CONFIGURATION_RESULTS cases=4 errors=0"
+      ]
+    },
+    "settings-read": {
+      "exists": true,
+      "errors": [],
+      "summary": [
+        "SETTINGS_RELAUNCH_OK"
+      ]
+    },
+    "release_smoke": {
+      "exists": true,
+      "errors": [],
+      "summary": []
+    }
+  },
+  "all_clean": true,
+  "scope": "功能与headless测试汇总；不包含GPU渲染验收，不能据此声称最终图形验收通过"
+}

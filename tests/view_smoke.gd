@@ -17,8 +17,10 @@ func run() -> void:
 	var view: Node3D = V.new()
 	root.add_child(view)
 	await process_frame
+	await process_frame
 	check(view.camera != null and view.camera.current, "Current camera missing")
-	for i: int in range(5):
+	for iteration: int in range(10):
+		var i: int = iteration % 5
 		var campaign: Dictionary = C.new_campaign("easy")
 		if i >= 2:
 			campaign.chapter = 2
@@ -36,6 +38,9 @@ func run() -> void:
 		view.highlight(C.reachable(battle, actor))
 		view.trajectory(actor, battle.units[-1], true)
 		view.apply_settings({"bloom": true, "dof": true, "particles": true, "animation_speed": 1.5})
+		if DisplayServer.get_name() != "headless":
+			await create_timer(0.6).timeout
+			await RenderingServer.frame_post_draw
 		view.cinematic(str(actor.char_id), "angry", i)
 		var original_x: int = actor.x
 		var original_z: int = actor.z

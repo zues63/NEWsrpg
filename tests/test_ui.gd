@@ -59,6 +59,13 @@ func run() -> void:
 			check(u.moved,"mouse tile handler moves unit")
 			break
 	app.action_lock=0
+	app.select_skill("attack")
+	var opponent: Dictionary={}
+	for enemy: Dictionary in b.units:
+		if enemy.team=="enemy":opponent=enemy;break
+	app.on_tile(int(opponent.x),int(opponent.z))
+	check(app.target_id==opponent.id,"action tile selection opens prediction")
+	app.action_lock=0
 	app.show_facing()
 	check(is_instance_valid(app.modal),"facing opens")
 	check(click_text("北",app.modal),"facing ends turn")
@@ -93,6 +100,11 @@ func run() -> void:
 		while app.screen=="dialogue" and count<80:
 			app.advance_dialogue();count+=1
 		check(app.screen=="ending","ending reachable "+route)
+	app.settings.resolution=999
+	app.settings.text_speed="错误"
+	app.sanitize_settings()
+	check(app.settings.resolution==2 and app.settings.text_speed is float,"invalid settings sanitized")
+	app.settings.resolution=0
 	app.audio.shutdown()
 	await create_timer(0.1).timeout
 	app.queue_free()
