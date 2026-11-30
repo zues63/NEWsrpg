@@ -74,6 +74,9 @@ func run() -> void:
 		check(app.screen=="camp","camp tab "+tab)
 	app.campaign.chapter=2
 	app.campaign.route=""
+	app.campaign.phase="world"
+	app.begin_chapter(2)
+	check(not app.battle.is_empty(),"third chapter preview works before route selected")
 	app.show_choice()
 	app.select_route("order")
 	check(app.campaign.route=="order","route selection survives preview battle")
