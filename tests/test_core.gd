@@ -26,7 +26,7 @@ func run() -> void:
 		check(false,"intentional runner failure")
 		quit(1 if failed>0 else 0)
 		return
-	for method: String in ["test_data","test_formula","test_paths","test_actions","test_wt_rewind","test_progression","test_saves","test_outcomes","test_campaigns"]:
+	for method: String in ["test_data","test_formula","test_paths","test_actions","test_wt_rewind","test_progression","test_saves","test_outcomes","test_edges","test_campaigns"]:
 		note("RUN "+method)
 		if call(method)!=true:
 			failed += 1
@@ -98,7 +98,7 @@ func test_formula() -> bool:
 	check(int(s.hp)==70+int(s.vit)*5+5,"HP formula")
 	check(int(s.mp)==18+int(s.spi)*3,"MP formula")
 	var p: Dictionary = C.preview(b,a,t,"attack")
-	var expected: int = maxi(1,roundi((18.0+float(s.str)*1.8+float(s.power))*40.0/(40.0+float(ts.vit)*1.2+float(ts.defense))*0.9))
+	var expected: int = maxi(1,roundi((18.0+float(s.str)*1.8+float(s.power))*40.0/(40.0+float(ts.vit)*1.2+float(ts.defense))*0.9*1.15))
 	check(p.valid and int(p.damage)==expected,"physical damage single rounding")
 	var front: int = p.damage
 	t.facing = 1
@@ -120,8 +120,10 @@ func test_formula() -> bool:
 	check(int(clear.hit)-int(rain.hit)==8,"rain bow accuracy")
 	C.tile(b,7,6).h = 5
 	check(int(C.preview(b,archer,enemy).range)==8,"highground bow range")
+	check(C.action_range(b,archer,"attack").has("7,2"),"range highlight includes legal highground bow target")
 	C.tile(b,7,4).obstacle = 9
 	check(not C.preview(b,archer,enemy).valid,"obstacle blocks bow ray")
+	check(not C.action_range(b,archer,"attack").has("7,2"),"range highlight excludes obstructed shot")
 	var invalid: Dictionary = C.preview(b,a,{},"unknown")
 	for key: String in ["valid","reason","hit","damage","heal","kill","range","critical","element"]:
 		check(invalid.has(key),"invalid preview stable schema")
@@ -300,6 +302,144 @@ func test_outcomes() -> bool:
 	e.hp = 0
 	e.down = 3
 	check(C.outcome(b)=="victory","downed enemy does not delay rout")
+	return true
+
+func test_edges() -> bool:
+	var b: Dictionary = arena()
+	var mage: Dictionary = add_unit(b,"area_mage","mage","player",4,4)
+	var primary: Dictionary = add_unit(b,"area_primary","knight","enemy",4,1)
+	var secondary: Dictionary = add_unit(b,"area_secondary","knight","enemy",5,1)
+	b.active_id = mage.id
+	C.tile(b,4,4).h = 3
+	mage.mp = 8
+	var p: Dictionary = C.preview(b,mage,secondary,"flame_ring",true)
+	var area: Dictionary = C._area_preview(b,mage,secondary,primary,"flame_ring")
+	check(p.damage==area.damage,"AOE retains caster height and direction")
+	var old_hp: int = secondary.hp
+	var cast: Dictionary = C.perform_action(b,mage,primary,"flame_ring")
+	var has_secondary: bool = false
+	for event: Dictionary in cast.events:
+		if event.type=="hit" and event.target==secondary.id:
+			has_secondary = true
+	check(cast.ok and int(mage.mp)==0 and has_secondary,"AOE processes secondaries after exact MP spend")
+	check(int(secondary.hp)<=old_hp,"AOE never heals enemy")
+	b = arena()
+	var a: Dictionary = add_unit(b,"card_actor","swordsman","player",4,4)
+	add_unit(b,"card_enemy","swordsman","enemy",9,9)
+	b.active_id = a.id
+	b.cards = [{"x":5,"z":4,"type":"power"}]
+	var before_strength: int = C.stats(a).str
+	check(C.move_unit(b,a,5,4).ok and int(C.stats(a).str)==before_strength+3,"card pickup boosts stat")
+	check(b.cards.is_empty(),"picked card removed")
+	b = arena()
+	a = add_unit(b,"status_actor","swordsman","player",4,4)
+	var enemy: Dictionary = add_unit(b,"status_enemy","knight","enemy",9,9)
+	enemy.ready_at = 999
+	a.status.poison = 2
+	a.status.stun = 1
+	var hp: int = a.hp
+	C._advance(b)
+	check(int(a.hp)==hp-2*roundi(float(C.stats(a).hp)*0.08),"poison ticks at own WT only")
+	check(not a.status.has("stun") and int(a.ready_at)>100,"stun skips one WT action")
+	a.status.haste = 1
+	b.active_id = a.id
+	var time: int = b.time
+	C.end_turn(b)
+	check(int(a.ready_at)==time+roundi(float(roundi(float(C.wt(a))*0.7))*0.8),"wait and haste WT stack")
+	b = arena()
+	a = add_unit(b,"gate_actor","knight","player",4,4)
+	enemy = add_unit(b,"gate_enemy","knight","enemy",9,9)
+	# Separate objective fixture: the real campaign exercises moving to the actual gate.
+	b.map = D.make_map(3)
+	C.place(a,12,7)
+	C.place(enemy,1,1)
+	b.goal = {"type":"gate","boss_id":enemy.id,"gate_count":0,"rescued":0}
+	b.level_index = 3
+	enemy.ready_at = 99999
+	b.active_id = a.id
+	C.end_turn(b)
+	check(int(b.goal.gate_count)==1,"gate first player action")
+	C.place(a,11,7)
+	C.outcome(b)
+	check(int(b.goal.gate_count)==0,"leaving gate immediately breaks consecutive occupation")
+	C.place(a,12,7)
+	for i in range(3):
+		C.end_turn(b)
+	check(C.outcome(b)=="victory" and C.living(enemy),"gate alternative victory without boss kill")
+	var c: Dictionary = C.new_campaign("hard")
+	c.chapter = 2
+	c.route = "order"
+	b = C.create_battle(c,2)
+	check(int(b.rewinds_left)==1,"hard rewind budget")
+	var normals: Dictionary = C.new_campaign("normal")
+	normals.chapter = 2
+	normals.route = "order"
+	var normal_b: Dictionary = C.create_battle(normals,2)
+	var hard_boss: Dictionary = C.unit_by_id(b,"captain")
+	var normal_boss: Dictionary = C.unit_by_id(normal_b,"captain")
+	check(int(hard_boss.base.str)==int(normal_boss.base.str)+2,"hard enemy attribute bonus")
+	for u: Dictionary in b.units:
+		if u.team=="neutral":
+			u.hp = 0
+			u.down = 3
+	check(C.outcome(b).is_empty(),"downed civilians still revivable")
+	var removed_count: int = 0
+	for u: Dictionary in b.units:
+		if u.team=="neutral" and removed_count<2:
+			u.removed = true
+			removed_count += 1
+	check(C.outcome(b)=="defeat","irrecoverable escort objective defeat on hard")
+	c = C.new_campaign("hard")
+	b = C.create_battle(c,0)
+	b.rewinds_left = 0
+	var hard_enemy: Dictionary = C.unit_by_id(b,"enemy_0_0")
+	var hard_strength: int = hard_enemy.base.str
+	var snapshot: Dictionary = b.duplicate(true)
+	snapshot.erase("history")
+	snapshot.erase("rewinds_left")
+	b.history = [snapshot]
+	check(C.lower_difficulty(c,b,"normal").ok,"lower hard to normal")
+	check(c.difficulty=="normal" and b.difficulty=="normal" and int(b.rewinds_left)==2,"lowering grants only budget difference")
+	check(int(hard_enemy.base.str)==hard_strength-2,"lowering removes hard attribute modifier")
+	check(C.rewind(b).ok and b.difficulty=="normal" and int(b.rewinds_left)==1,"rewind cannot undo difficulty or refund uses")
+	check(int(C.unit_by_id(b,"enemy_0_0").base.str)==hard_strength-2,"rewound enemy keeps lowered attributes")
+	check(C.lower_difficulty(c,b,"easy").ok and int(b.rewinds_left)==6,"second lowering grants remaining difference")
+	check(not C.lower_difficulty(c,b,"normal").ok,"cannot raise difficulty through lower API")
+	b = arena()
+	a = add_unit(b,"damage_player","swordsman","player",4,4)
+	enemy = add_unit(b,"damage_enemy","swordsman","enemy",4,3)
+	a.element = "none"
+	enemy.element = "none"
+	a.facing = 0
+	enemy.facing = 2
+	var ordinary: Dictionary = C.preview(b,enemy,a)
+	b.difficulty = "hard"
+	var hard: Dictionary = C.preview(b,enemy,a)
+	check(int(hard.damage)>int(ordinary.damage),"hard enemy damage formula")
+	b.difficulty = "normal"
+	var hit_enemy: int = C.preview(b,a,enemy).damage
+	var hit_player: int = C.preview(b,enemy,a).damage
+	note("BALANCE level1 normal basic enemy hits=%d hero survival hits=%d" % [ceili(float(enemy.hp)/float(hit_enemy)),ceili(float(a.hp)/float(hit_player))])
+	check(ceili(float(enemy.hp)/float(hit_enemy))>=3 and ceili(float(enemy.hp)/float(hit_enemy))<=5,"normal enemy three to five hits")
+	check(ceili(float(a.hp)/float(hit_player))>=5 and ceili(float(a.hp)/float(hit_player))<=8,"normal player five to eight hits")
+	c = C.new_campaign()
+	c.gold = 1000
+	a = C.roster_unit(c,"shen")
+	a.hp -= 50
+	var hurt_hp: int = a.hp
+	check(C.buy(c,"life_charm").ok and C.equip_item(c,a.id,"life_charm").ok,"accessory equip")
+	check(int(a.hp)==hurt_hp,"equipping vitality does not heal")
+	var strength: int = C.stats(a).str
+	check(C.change_class(c,a.id,"mage").ok,"incompatible class transition")
+	check(int(c.inventory.get("iron_sword",0))==1 and int(c.inventory.get("light_armor",0))==1,"incompatible gear returned without loss")
+	check(C.change_class(c,a.id,"swordsman").ok and C.equip_item(c,a.id,"iron_sword").ok and C.equip_item(c,a.id,"light_armor").ok,"equipment recovered on class return")
+	check(int(C.stats(a).str)==strength,"class return derived attributes stable")
+	C.grant_xp(a,100000)
+	check(int(a.level)==12 and int(a.xp)==0,"level cap")
+	c.phase = "camp"
+	C.allocate(c,a.id,"str")
+	var points: int = a.points
+	check(C.reset_points(c,a.id).ok and int(a.points)==points+1,"reset returns allocated points")
 	return true
 
 func prepare_camp(c: Dictionary) -> void:

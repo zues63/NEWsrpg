@@ -135,6 +135,8 @@ static func create_battle(c: Dictionary, index: int) -> Dictionary:
 	var level: Dictionary = D.LEVELS[index]
 	var b: Dictionary = {"level_index":index,"map":D.make_map(index),"units":roster,"active_id":"","time":0,"turn":0,"player_turns":0,"rng":7919+index*7919,"history":[],"rewinds_left":{"easy":8,"normal":3,"hard":1}[c.difficulty],"cards":[],"log":[],"events":[],"flags":{},"goal":{"type":level.type,"rescued":0,"gate_count":0,"boss_id":""},"outcome":"","difficulty":c.difficulty,"route":c.route,"inventory":c.inventory.duplicate(true),"gold":0,"chest":level.chest.duplicate(true),"campaign_flags":c.flags.duplicate(true)}
 	var spawn: Array = [[4,10],[5,10],[3,10],[4,11],[5,11],[3,11]] if index == 0 else [[4,int(level.height)-3],[5,int(level.height)-3],[3,int(level.height)-3],[4,int(level.height)-2],[5,int(level.height)-2],[3,int(level.height)-2]]
+	if index==3:
+		spawn = [[11,13],[12,13],[10,13],[11,14],[12,14],[10,14]]
 	for i in range(roster.size()):
 		var u: Dictionary = roster[i]
 		place(u,spawn[i][0],spawn[i][1])
@@ -165,6 +167,7 @@ static func create_battle(c: Dictionary, index: int) -> Dictionary:
 		place(enemy,row[2],row[3])
 		enemy.ai = row[4]
 		if c.difficulty == "hard":
+			enemy.hard_bonus = true
 			for attr: String in D.ATTRIBUTES:
 				enemy.base[attr] += 2
 		if i == 0 and index > 0:
@@ -343,7 +346,7 @@ static func preview(b: Dictionary, u: Dictionary, target: Dictionary, skill_id: 
 	if not ["attack","persuade","potion","revive_item"].has(skill_id) and not u.skills.has(skill_id):
 		p.reason = "尚未学习此技能"
 		return p
-	if int(u.mp)<int(skill.mp):
+	if not area_hit and int(u.mp)<int(skill.mp):
 		p.reason = "MP不足"
 		return p
 	var item_id: String = "potion" if skill_id=="potion" else str(skill.get("item",""))
@@ -447,11 +450,65 @@ static func preview(b: Dictionary, u: Dictionary, target: Dictionary, skill_id: 
 		damage *= 0.7
 	if b.difficulty=="easy":
 		damage *= 0.5 if u.team=="enemy" else 1.4
+	elif b.difficulty=="normal":
+		damage *= 0.8 if u.team=="enemy" else 1.15
 	elif b.difficulty=="hard" and u.team=="enemy":
 		damage *= 1.1
 	p.damage = maxi(1,roundi(damage))
 	p.kill = int(p.damage)>=int(target.hp)
 	return p
+
+static func action_range(b: Dictionary, u: Dictionary, skill_id: String = "attack") -> Dictionary:
+	var cells: Dictionary = {}
+	if not living(u) or u.get("acted",false) or not D.SKILLS.has(skill_id):
+		return cells
+	var skill: Dictionary = D.SKILLS[skill_id]
+	var target: Dictionary = u.duplicate(true)
+	target.id = "range_preview_target"
+	target.team = ("player" if u.team=="enemy" else "enemy") if skill.type in ["physical","magic","persuade"] else u.team
+	target.recruitable = true
+	target.hp = 1
+	target.down = 0
+	target.status = {}
+	if skill.type=="revive":
+		target.hp = 0
+		target.down = 3
+	for cell: Dictionary in b.map.tiles:
+		target.x = cell.x
+		target.z = cell.z
+		# Occupied cells are valid revive targets only when the living occupant is absent.
+		var p: Dictionary = preview(b,u,target,skill_id)
+		if p.valid:
+			cells["%d,%d" % [cell.x,cell.z]] = {"x":int(cell.x),"z":int(cell.z)}
+	return cells
+
+static func lower_difficulty(c: Dictionary, b: Dictionary, difficulty: String) -> Dictionary:
+	var ranks: Dictionary = {"easy":0,"normal":1,"hard":2}
+	var old: String = str(b.get("difficulty",c.get("difficulty","normal")))
+	if not ranks.has(difficulty) or not ranks.has(old) or int(ranks[difficulty])>=int(ranks[old]):
+		return result(false,"只能降低难度")
+	c.difficulty = difficulty
+	if b.is_empty():
+		return result(true)
+	var budgets: Dictionary = {"easy":8,"normal":3,"hard":1}
+	b.rewinds_left += int(budgets[difficulty])-int(budgets[old])
+	_adjust_difficulty_state(b,old,difficulty)
+	for snapshot: Dictionary in b.history:
+		_adjust_difficulty_state(snapshot,old,difficulty)
+	return result(true)
+
+static func _adjust_difficulty_state(b: Dictionary, old: String, difficulty: String) -> void:
+	b.difficulty = difficulty
+	if old!="hard":
+		return
+	for u: Dictionary in b.units:
+		# Only initial enemy units receive the hard bonus; recruits retain it after persuasion.
+		if u.get("hard_bonus",false):
+			for attribute: String in D.ATTRIBUTES:
+				u.base[attribute] -= 2
+			u.hard_bonus = false
+			u.hp = mini(int(u.hp),int(stats(u).hp))
+			u.mp = mini(int(u.mp),int(stats(u).mp))
 
 static func _random(b: Dictionary, maximum: int = 100) -> int:
 	b.rng = (int(b.rng)*48271)%2147483647
@@ -602,6 +659,7 @@ static func end_turn(b: Dictionary, facing: int = 0) -> Dictionary:
 	for key: String in ["root","slow"]:
 		if int(u.status.get(key,0))>0:
 			u.status.erase(key)
+	u.status.erase("taunt")
 	u.ready_at = int(b.time)+maxi(1,delay)
 	b.turn += 1
 	if u.team=="player":
@@ -659,7 +717,7 @@ static func _advance(b: Dictionary) -> void:
 			u.ready_at += wt(u)
 			if int(u.down)==0:
 				u.removed = true
-				u.retreated = b.difficulty=="easy" or D.CHARACTERS.has(u.char_id)
+				u.retreated = u.team!="neutral" and (b.difficulty=="easy" or D.CHARACTERS.has(u.char_id))
 				u.dead = not u.retreated
 			continue
 		u.moved = false
@@ -711,13 +769,17 @@ static func _check_objectives(b: Dictionary) -> void:
 	var enemies: int = 0
 	var possible_civilians: int = int(b.goal.get("rescued",0))
 	for u: Dictionary in b.units:
+		if u.team=="neutral" and not u.removed and not u.get("escaped",false):
+			possible_civilians += 1
 		if living(u):
 			if u.team=="player":
 				players += 1
 			elif u.team=="enemy":
 				enemies += 1
-			elif not u.get("escaped",false):
-				possible_civilians += 1
+	if b.goal.type=="gate":
+		var gate_occupant: Dictionary = occupant(b,12,7)
+		if gate_occupant.is_empty() or gate_occupant.team!="player":
+			b.goal.gate_count = 0
 	if players==0 or b.goal.type=="escort" and possible_civilians<2:
 		b.outcome = "defeat"
 		return
@@ -846,6 +908,10 @@ static func ai_turn(b: Dictionary) -> Dictionary:
 								value += float(p.damage)*0.5
 					if skill.get("effect","")=="stun":
 						value += 12.0
+					if str(u.status.get("taunt",""))==str(t.id):
+						value += 65.0
+					if u.team=="enemy" and b.difficulty=="hard":
+						value *= 1.15
 				value -= float(skill.mp)*0.35+float(cell.get("cost",0))*0.25
 				value += float(tile(b,u.x,u.z).h)*0.25
 				if cautious:
@@ -925,9 +991,11 @@ static func finish_battle(c: Dictionary, b: Dictionary) -> Dictionary:
 	if outcome(b)!="victory" or int(c.chapter)!=int(b.level_index) or b.flags.get("finished",false):
 		return result(false,"未取得胜利或奖励已领取")
 	b.flags.finished = true
+	var participating: Dictionary = {}
 	for u: Dictionary in b.units:
 		if u.team!="player":
 			continue
+		participating[u.id] = true
 		var persistent: Dictionary = u.duplicate(true)
 		persistent.status = {}
 		persistent.removed = false
@@ -948,6 +1016,8 @@ static func finish_battle(c: Dictionary, b: Dictionary) -> Dictionary:
 			old.merge(persistent)
 	for u: Dictionary in c.roster:
 		if not u.get("departed",false) and not u.get("dead",false):
+			if not participating.has(u.id):
+				grant_xp(u,60+int(b.level_index)*15)
 			u.hp = stats(u).hp
 			u.mp = stats(u).mp
 	c.inventory = b.inventory.duplicate(true)
