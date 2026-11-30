@@ -1,0 +1,11 @@
+.godot/
+*.blend1
+build/
+node_modules/
+dist/
+release/
+downloads/
+.claude/settings.local.json
+*.log
+__pycache__/
+.DS_Store
