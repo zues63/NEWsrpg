@@ -1,0 +1,1078 @@
+class_name BattleView
+extends Node3D
+
+signal tile_clicked(x: int, z: int)
+signal tile_hovered(x: int, z: int)
+
+const HEIGHT_STEP: float = 0.38
+const FLOOR_BOTTOM: float = -0.6
+const TERRAIN_COLORS: Dictionary = {
+	"grass": Color("65745a"), "road": Color("ad9473"), "stone": Color("849092"),
+	"forest": Color("40594c"), "shallow": Color("3d8285"), "deep": Color("204454"),
+	"swamp": Color("4c6357"), "sand": Color("baa17a"), "snow": Color("d0dedc"),
+	"wood": Color("8b6849"), "roof": Color("686478")
+}
+const TEAM_COLORS: Dictionary = {"player": Color("67c6c0"), "enemy": Color("ec785e"), "neutral": Color("e8ca82")}
+const ELEMENT_COLORS: Dictionary = {"fire": Color("ff874b"), "water": Color("63c9e0"), "wind": Color("9ee1a1"), "earth": Color("ddba70"), "light": Color("fff0bd"), "dark": Color("b49cfa")}
+const STATES: Dictionary = {"idle": 0, "walk": 4, "attack": 8, "cast": 12, "hit": 16, "down": 20}
+const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang": "archer", "wen": "cleric", "chi": "mage", "ruan": "rogue", "su": "knight", "ye": "archer", "pei": "knight", "qi": "oath"}
+
+var camera: Camera3D
+var _battle: Dictionary = {}
+var _terrain_root: Node3D
+var _unit_root: Node3D
+var _decor_root: Node3D
+var _fx_root: Node3D
+var _mark_root: Node3D
+var _world: WorldEnvironment
+var _environment: Environment
+var _sun: DirectionalLight3D
+var _post_layer: CanvasLayer
+var _post_rect: ColorRect
+var _post_material: ShaderMaterial
+var _water_material: ShaderMaterial
+var _materials: Dictionary = {}
+var _textures: Dictionary = {}
+var _models: Dictionary = {}
+var _units: Dictionary = {}
+var _prop_slots: Array[Dictionary] = []
+var _torches: Array[Dictionary] = []
+var _particles: Array[CPUParticles3D] = []
+var _effects: Array[Dictionary] = []
+var _pending_events: Array[Dictionary] = []
+var _selection: MeshInstance3D
+var _hover: MeshInstance3D
+var _trajectory_root: Node3D
+var _selected_id: String = ""
+var _hover_cell: Vector2i = Vector2i(-1, -1)
+var _focus: Vector3 = Vector3.ZERO
+var _focus_target: Vector3 = Vector3.ZERO
+var _yaw: float = PI * 0.25
+var _yaw_target: float = PI * 0.25
+var _zoom: float = 16.5
+var _zoom_target: float = 16.5
+var _clock: float = 0.0
+var _speed: float = 1.0
+var _settings: Dictionary = {"bloom": true, "dof": true, "particles": true, "brightness": 1.0}
+var _font: Font
+var _ready_done: bool = false
+var _cinematic_until: float = 0.0
+var _cinematic_active: bool = false
+var _last_speaker: String = ""
+var _shake: float = 0.0
+
+func _ready() -> void:
+	_ensure_ready()
+
+func _ensure_ready() -> void:
+	if _ready_done:
+		return
+	_ready_done = true
+	_terrain_root = _root("Terrain")
+	_decor_root = _root("Diorama")
+	_unit_root = _root("Units")
+	_mark_root = _root("TacticalOverlays")
+	_fx_root = _root("Effects")
+	_trajectory_root = _root("Trajectory")
+	camera = Camera3D.new()
+	camera.name = "BattleCamera"
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = _zoom
+	camera.near = 0.1
+	camera.far = 180.0
+	camera.current = true
+	add_child(camera)
+	_world = WorldEnvironment.new()
+	_environment = Environment.new()
+	_world.environment = _environment
+	add_child(_world)
+	_environment.background_mode = Environment.BG_COLOR
+	_environment.background_color = Color("172a39")
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_environment.ambient_light_color = Color("b4c6cd")
+	_environment.ambient_light_energy = 0.6
+	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_environment.glow_enabled = true
+	_environment.glow_intensity = 0.65
+	_environment.glow_bloom = 0.08
+	_environment.glow_hdr_threshold = 1.2
+	_environment.ssao_enabled = true
+	_environment.ssao_radius = 1.2
+	_environment.ssao_intensity = 1.3
+	_environment.ssr_enabled = true
+	_environment.ssr_max_steps = 48
+	_environment.volumetric_fog_enabled = true
+	_environment.volumetric_fog_density = 0.009
+	_environment.volumetric_fog_length = 75.0
+	_environment.volumetric_fog_albedo = Color("adc1cb")
+	_environment.fog_enabled = true
+	_environment.fog_density = 0.0015
+	_environment.fog_light_color = Color("9aadb8")
+	_environment.adjustment_enabled = true
+	_environment.adjustment_contrast = 1.04
+	_environment.adjustment_saturation = 0.94
+	_sun = DirectionalLight3D.new()
+	_sun.name = "KeyLight"
+	_sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	_sun.light_color = Color("ffe2b4")
+	_sun.light_energy = 1.6
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 65.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	_sun.light_volumetric_fog_energy = 1.4
+	add_child(_sun)
+	_water_material = ShaderMaterial.new()
+	var water_shader: Shader = load("res://shaders/water.gdshader") as Shader
+	_water_material.shader = water_shader
+	water_shader.get_shader_uniform_list()
+	_post_layer = CanvasLayer.new()
+	_post_layer.layer = 1
+	add_child(_post_layer)
+	_post_rect = ColorRect.new()
+	_post_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_post_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_post_material = ShaderMaterial.new()
+	var post_shader: Shader = load("res://shaders/tilt_shift.gdshader") as Shader
+	_post_material.shader = post_shader
+	post_shader.get_shader_uniform_list()
+	_post_rect.material = _post_material
+	_post_layer.add_child(_post_rect)
+	_selection = _ring(_mark_root, 0.47, Color("ffe2a1"), 0.045)
+	_selection.visible = false
+	_hover = _plane(_mark_root, Vector2(0.96, 0.96), _material("hover", Color(0.94, 0.86, 0.61, 0.18), true))
+	_hover.visible = false
+	_reload_resources()
+	apply_settings(_settings)
+	_update_camera(1.0)
+
+func _root(node_name: String) -> Node3D:
+	var node: Node3D = Node3D.new()
+	node.name = node_name
+	add_child(node)
+	return node
+
+func set_battle(b: Dictionary) -> void:
+	_ensure_ready()
+	_battle = b
+	for root_node: Node3D in [_terrain_root, _decor_root, _unit_root, _fx_root, _trajectory_root]:
+		_clear(root_node)
+	for child: Node in _mark_root.get_children():
+		if child != _selection and child != _hover:
+			child.free()
+	_units.clear()
+	_prop_slots.clear()
+	_torches.clear()
+	_particles.clear()
+	_effects.clear()
+	_pending_events.clear()
+	_cinematic_active = false
+	_last_speaker = ""
+	_cinematic_until = 0.0
+	_selected_id = ""
+	_selection.visible = false
+	_hover.visible = false
+	_hover_cell = Vector2i(-1, -1)
+	_reload_resources()
+	var map: Dictionary = b.get("map", {})
+	var w: int = int(map.get("width", 12))
+	var d: int = int(map.get("height", 12))
+	var tiles: Array = map.get("tiles", [])
+	_apply_theme(map, int(b.get("level_index", 0)))
+	for i: int in range(tiles.size()):
+		var tile: Dictionary = tiles[i]
+		var x: int = int(tile.get("x", i % w))
+		var z: int = int(tile.get("z", i / w))
+		var top: float = float(tile.get("h", 0)) * HEIGHT_STEP
+		var kind: String = str(tile.get("type", "grass"))
+		var color: Color = TERRAIN_COLORS.get(kind, Color("849092"))
+		var side: StandardMaterial3D = _material("side_" + kind, color.darkened(0.32))
+		var block: MeshInstance3D = _box(_terrain_root, Vector3(0.995, top - FLOOR_BOTTOM, 0.995), side)
+		block.position = Vector3(x, (top + FLOOR_BOTTOM) * 0.5, z)
+		var top_mat: Material = _terrain_material(kind)
+		var surface: MeshInstance3D = _plane(_terrain_root, Vector2(0.99, 0.99), top_mat)
+		surface.position = Vector3(x, top + 0.005, z)
+		if kind == "deep" or kind == "shallow":
+			surface.material_override = _water_material
+		if bool(tile.get("obstacle", false)):
+			_obstacle(tile, Vector3(x, top, z), i)
+	_build_border(w, d, str(map.get("theme", "harbor")), int(b.get("level_index", 0)))
+	_build_weather(map, w, d)
+	_focus = Vector3((w - 1) * 0.5, 0.6, (d - 1) * 0.5)
+	_focus_target = _focus
+	_zoom_target = clampf(float(maxi(w, d)) * 1.17, 12.0, 21.0)
+	_zoom = _zoom_target
+	sync(b)
+	_update_camera(1.0)
+
+func sync(b: Dictionary) -> void:
+	_ensure_ready()
+	_battle = b
+	_reload_resources()
+	# A rules refresh returns every actor to its real tile after story staging.
+	_cinematic_active = false
+	_cinematic_until = 0.0
+	for raw_entry: Variant in _units.values():
+		var staged: Dictionary = raw_entry
+		staged.erase("stage_facing")
+		if staged.has("stage_target"):
+			staged.erase("stage_target")
+			staged["waypoints"] = []
+	var live: Dictionary = {}
+	var units: Array = b.get("units", [])
+	for raw: Variant in units:
+		var u: Dictionary = raw
+		var id: String = str(u.get("id", ""))
+		if id.is_empty() or bool(u.get("removed", false)):
+			continue
+		live[id] = true
+		if not _units.has(id):
+			_units[id] = _make_unit(u)
+		var entry: Dictionary = _units[id]
+		entry["data"] = u.duplicate(true)
+		entry["target"] = _unit_position(u)
+		_refresh_unit(entry, u)
+	for raw_id: Variant in _units.keys():
+		var id: String = str(raw_id)
+		if not live.has(id):
+			var old: Dictionary = _units[id]
+			var node: Node3D = old["node"]
+			node.free()
+			_units.erase(id)
+	if _units.has(_selected_id):
+		var entry: Dictionary = _units[_selected_id]
+		_selection.position = entry["target"] + Vector3(0, 0.04, 0)
+		if _clock > _cinematic_until:
+			_focus_target = entry["target"]
+	else:
+		_selection.visible = false
+
+func highlight(cells: Dictionary) -> void:
+	_ensure_ready()
+	for child: Node in _mark_root.get_children():
+		if child != _selection and child != _hover:
+			child.free()
+	for key: Variant in cells:
+		var value: Variant = cells[key]
+		var x: int = -1
+		var z: int = -1
+		if value is Dictionary:
+			x = int(value.get("x", -1))
+			z = int(value.get("z", -1))
+		if x < 0:
+			var parts: PackedStringArray = str(key).split(",")
+			if parts.size() == 2:
+				x = int(parts[0])
+				z = int(parts[1])
+		if not _inside(x, z):
+			continue
+		var tint: Color = Color(0.23, 0.78, 0.83, 0.25)
+		if value is Dictionary and value.has("color") and value["color"] is Color:
+			tint = value["color"]
+		var plane: MeshInstance3D = _plane(_mark_root, Vector2(0.9, 0.9), _material("range_" + tint.to_html(), tint, true))
+		plane.position = Vector3(x, _height(x, z) + 0.022, z)
+
+func select_unit(u: Dictionary) -> void:
+	_ensure_ready()
+	_selected_id = str(u.get("id", ""))
+	_selection.visible = not u.is_empty() and not bool(u.get("removed", false))
+	if _selection.visible:
+		_selection.position = _unit_position(u) + Vector3(0, 0.04, 0)
+		focus_tile(int(u.get("x", 0)), int(u.get("z", 0)))
+
+func trajectory(a: Dictionary, t: Dictionary, valid: bool) -> void:
+	_ensure_ready()
+	_clear(_trajectory_root)
+	if a.is_empty() or t.is_empty():
+		return
+	var start: Vector3 = _unit_position(a) + Vector3.UP * 0.7
+	var finish: Vector3 = _unit_position(t) + Vector3.UP * 0.35
+	var tint: Color = Color("ffe2a1") if valid else Color("ec6b61")
+	var mat: StandardMaterial3D = _material("arc_" + str(valid), tint, true)
+	var rise: float = maxf(0.8, start.distance_to(finish) * 0.23)
+	for i: int in range(25):
+		var fraction: float = float(i) / 24.0
+		var position_on_arc: Vector3 = start.lerp(finish, fraction) + Vector3.UP * sin(fraction * PI) * rise
+		var dot: MeshInstance3D = _sphere(_trajectory_root, 0.035, mat)
+		dot.position = position_on_arc
+
+func effect(events: Array) -> void:
+	_ensure_ready()
+	var delay: float = 0.0
+	for raw: Variant in events:
+		if raw is Dictionary:
+			if str(raw.get("type", "")) == "move":
+				_queue_movement(raw)
+			_pending_events.append({"at": _clock + delay, "event": raw.duplicate(true)})
+			delay += 0.14
+
+func rotate_camera(dir: int) -> void:
+	_yaw_target += float(dir) * PI * 0.5
+
+func zoom_camera(delta: float) -> void:
+	_zoom_target = clampf(_zoom_target + delta, 6.5, 27.0)
+
+func focus_tile(x: int, z: int) -> void:
+	_focus_target = Vector3(x, _height(x, z) + 0.35, z)
+
+func apply_settings(s: Dictionary) -> void:
+	_settings.merge(s, true)
+	_speed = clampf(float(_settings.get("animation_speed", 1.0)), 0.25, 4.0)
+	if not _ready_done:
+		return
+	_environment.glow_enabled = bool(_settings.get("bloom", true))
+	_environment.adjustment_brightness = clampf(float(_settings.get("brightness", 1.0)), 0.5, 1.6)
+	_post_rect.visible = bool(_settings.get("dof", true))
+	for particle: CPUParticles3D in _particles:
+		particle.emitting = bool(_settings.get("particles", true))
+
+func set_settings(s: Dictionary) -> void:
+	apply_settings(s)
+
+func cinematic(char_id: String, emotion: String, index: int) -> void:
+	_ensure_ready()
+	if char_id.is_empty() or _battle.is_empty():
+		return
+	_cinematic_active = true
+	_cinematic_until = _clock + 3600.0
+	var speaker_id: String = ""
+	for raw_id: Variant in _units:
+		var entry: Dictionary = _units[raw_id]
+		var data: Dictionary = entry["data"]
+		if str(data.get("char_id", "")) == char_id or str(data.get("id", "")) == char_id:
+			speaker_id = str(raw_id)
+			break
+	if speaker_id.is_empty():
+		speaker_id = _add_story_actor(char_id, index)
+	if speaker_id.is_empty():
+		return
+	var speaker: Dictionary = _units[speaker_id]
+	var node: Node3D = speaker["node"]
+	var partner_id: String = _last_speaker if _last_speaker != speaker_id and _units.has(_last_speaker) else ""
+	if partner_id.is_empty():
+		for raw_id: Variant in _units:
+			if str(raw_id) != speaker_id and not bool(_units[raw_id]["data"].get("removed", false)):
+				partner_id = str(raw_id)
+				break
+	var partner_pos: Vector3 = node.position + Vector3(1, 0, 0)
+	if not partner_id.is_empty():
+		var partner: Dictionary = _units[partner_id]
+		var partner_node: Node3D = partner["node"]
+		partner_pos = partner_node.position
+		partner["stage_facing"] = _direction_facing(node.position - partner_pos)
+	var step_direction: Vector3 = partner_pos - node.position
+	step_direction.y = 0.0
+	if step_direction.length() < 0.1:
+		step_direction = Vector3(1, 0, 0)
+	step_direction = step_direction.normalized()
+	var stage_target: Vector3 = node.position + step_direction * (0.30 if emotion == "angry" else 0.18)
+	# Short acting steps stay on a walkable surface and never alter battle coordinates.
+	var stage_x: int = int(round(stage_target.x))
+	var stage_z: int = int(round(stage_target.z))
+	if _inside(stage_x, stage_z):
+		stage_target.y = _height(stage_x, stage_z) + 0.018
+	else:
+		stage_target = node.position
+	var waypoints: Array[Vector3] = [node.position.lerp(stage_target, 0.5), stage_target]
+	speaker["waypoints"] = waypoints
+	speaker["stage_target"] = stage_target
+	speaker["stage_facing"] = _direction_facing(partner_pos - stage_target)
+	speaker["state"] = "cast" if emotion == "angry" else "idle"
+	speaker["anim_until"] = _clock + 0.9
+	_focus_target = stage_target + Vector3.UP * 0.35
+	_zoom_target = 8.5 if index % 3 != 0 else 10.5
+	_last_speaker = speaker_id
+
+func _add_story_actor(char_id: String, index: int) -> String:
+	if not ORIGINAL_CLASSES.has(char_id):
+		return ""
+	var map: Dictionary = _battle.get("map", {})
+	var w: int = int(map.get("width", 12))
+	var d: int = int(map.get("height", 12))
+	var best: Vector2i = Vector2i(-1, -1)
+	var best_score: float = INF
+	var anchor: Vector3 = _focus_target
+	if _units.has(_last_speaker):
+		anchor = _units[_last_speaker]["target"]
+	for z: int in range(d):
+		for x: int in range(w):
+			var tile: Dictionary = map.tiles[x + z * w]
+			if bool(tile.get("obstacle", false)) or str(tile.get("type", "")) == "deep":
+				continue
+			var occupied: bool = false
+			for raw: Variant in _units.values():
+				var other: Dictionary = raw
+				var pos: Vector3 = other["target"]
+				if int(round(pos.x)) == x and int(round(pos.z)) == z:
+					occupied = true
+					break
+			if occupied:
+				continue
+			var score: float = Vector2(x - anchor.x, z - anchor.z).length_squared()
+			if score < best_score:
+				best_score = score
+				best = Vector2i(x, z)
+	if best.x < 0:
+		return ""
+	var id: String = "story_" + char_id
+	var actor: Dictionary = {"id": id, "char_id": char_id, "class_id": ORIGINAL_CLASSES[char_id], "team": "neutral", "x": best.x, "z": best.y, "facing": posmod(index, 4), "hp": 1, "max_hp": 1, "down": 0}
+	var entry: Dictionary = _make_unit(actor)
+	entry["temporary"] = true
+	_units[id] = entry
+	_refresh_unit(entry, actor)
+	var health: Node3D = entry["health"]
+	health.visible = false
+	return id
+
+func end_cinematic() -> void:
+	_cinematic_active = false
+	_cinematic_until = 0.0
+	_last_speaker = ""
+	_zoom_target = 16.0
+	sync(_battle)
+
+func _process(delta: float) -> void:
+	if not _ready_done:
+		return
+	var dt: float = minf(delta, 0.1)
+	_clock += dt * _speed
+	_water_material.set_shader_parameter("water_time", _clock)
+	_update_camera(dt)
+	_process_units(dt)
+	_process_effects(dt)
+	for torch: Dictionary in _torches:
+		var light: OmniLight3D = torch["light"]
+		var phase: float = float(torch["phase"])
+		light.light_energy = 1.4 + sin(_clock * 9.1 + phase) * 0.12 + sin(_clock * 14.7 + phase) * 0.07
+	_selection.rotation.y = _clock * 0.35
+	_selection.scale = Vector3.ONE * (1.0 + sin(_clock * 3.0) * 0.035)
+	while not _pending_events.is_empty() and float(_pending_events[0]["at"]) <= _clock:
+		var queued: Dictionary = _pending_events.pop_front()
+		_play_event(queued["event"])
+	if not _battle.is_empty():
+		_update_hover()
+
+func _update_camera(dt: float) -> void:
+	var blend: float = 1.0 - exp(-dt * 7.0)
+	_focus = _focus.lerp(_focus_target, blend)
+	_yaw = lerpf(_yaw, _yaw_target, blend)
+	_zoom = lerpf(_zoom, _zoom_target, blend)
+	camera.size = _zoom
+	var distance: float = 24.0
+	var offset: Vector3 = Vector3(sin(_yaw) * distance, distance, cos(_yaw) * distance)
+	var jitter: Vector3 = Vector3(sin(_clock * 71.0), cos(_clock * 57.0), 0.0) * _shake
+	camera.position = _focus + offset + jitter
+	camera.look_at(_focus + jitter, Vector3.UP)
+	_shake = move_toward(_shake, 0.0, dt * 0.65)
+
+func _process_units(dt: float) -> void:
+	for raw: Variant in _units.values():
+		var entry: Dictionary = raw
+		var node: Node3D = entry["node"]
+		var target: Vector3 = entry.get("stage_target", entry["target"])
+		var waypoints: Array = entry.get("waypoints", [])
+		if not waypoints.is_empty():
+			target = waypoints[0]
+			if node.position.distance_to(target) < 0.025:
+				waypoints.pop_front()
+				target = waypoints[0] if not waypoints.is_empty() else entry.get("stage_target", entry["target"])
+		var direction: Vector3 = target - node.position
+		var walking: bool = direction.length() > 0.025
+		if walking:
+			node.position = node.position.move_toward(target, dt * 4.5 * _speed)
+			entry["walk_facing"] = _direction_facing(direction)
+		else:
+			node.position = target
+		var data: Dictionary = entry["data"]
+		var state: String = str(entry.get("state", "idle"))
+		if float(entry.get("anim_until", 0.0)) <= _clock or walking:
+			state = "walk" if walking else "idle"
+		if int(data.get("hp", 1)) <= 0:
+			state = "down"
+		var facing: int = int(entry.get("walk_facing", 2)) if walking else int(entry.get("stage_facing", data.get("facing", 2)))
+		var row: int = posmod(facing - int(round((_yaw - PI * 0.25) / (PI * 0.5))), 4)
+		var sprite: Sprite3D = entry["sprite"]
+		var frame_index: int = int(floor(_clock * (9.0 if state == "walk" else 6.0))) % 4
+		sprite.frame = row * 24 + int(STATES.get(state, 0)) + frame_index
+		var fallback: Node3D = entry["fallback"]
+		fallback.rotation.y = float(facing) * -PI * 0.5
+		fallback.position.y = absf(sin(_clock * 9.0)) * 0.04 if walking else 0.0
+		var health: Node3D = entry["health"]
+		health.rotation = camera.rotation
+		var tag: Label3D = entry["tag"]
+		tag.visible = int(data.get("hp", 1)) <= 0
+		if str(data.get("id", "")) == _selected_id:
+			_selection.position = node.position + Vector3.UP * 0.04
+
+func _make_unit(u: Dictionary) -> Dictionary:
+	var node: Node3D = Node3D.new()
+	node.name = "Unit_" + str(u.get("id", "unit"))
+	_unit_root.add_child(node)
+	node.position = _unit_position(u)
+	var tint: Color = TEAM_COLORS.get(str(u.get("team", "enemy")), Color.WHITE)
+	var ring: MeshInstance3D = _ring(node, 0.31, tint, 0.027)
+	ring.position.y = 0.027
+	var sprite: Sprite3D = Sprite3D.new()
+	sprite.name = "PixelActor"
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.pixel_size = 0.027
+	sprite.hframes = 24
+	sprite.vframes = 4
+	sprite.offset = Vector2(0, 24)
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.alpha_scissor_threshold = 0.45
+	sprite.shaded = true
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	node.add_child(sprite)
+	var fallback: Node3D = Node3D.new()
+	node.add_child(fallback)
+	var body: MeshInstance3D = _box(fallback, Vector3(0.27, 0.47, 0.2), _material("coat_" + str(u.get("team", "enemy")), tint.darkened(0.3)))
+	body.position.y = 0.43
+	var head: MeshInstance3D = _box(fallback, Vector3(0.23, 0.25, 0.23), _material("skin", Color("d7b18c")))
+	head.position.y = 0.79
+	var hair: MeshInstance3D = _box(fallback, Vector3(0.25, 0.09, 0.25), _material("hair", Color("283444")))
+	hair.position.y = 0.94
+	var health: Node3D = Node3D.new()
+	health.position.y = 1.46
+	node.add_child(health)
+	var bg: MeshInstance3D = _quad(health, Vector2(0.63, 0.075), _material("hp_bg", Color("17232c"), true))
+	var fill: MeshInstance3D = _quad(health, Vector2(0.57, 0.037), _material("hp_" + str(u.get("team", "enemy")), tint, true))
+	fill.position.z = 0.004
+	bg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tag: Label3D = Label3D.new()
+	tag.position.y = 1.05
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 34
+	tag.pixel_size = 0.008
+	tag.modulate = Color("ffcf91")
+	tag.outline_modulate = Color("182431")
+	tag.outline_size = 8
+	if _font != null:
+		tag.font = _font
+	node.add_child(tag)
+	return {"node": node, "sprite": sprite, "fallback": fallback, "health": health, "fill": fill, "ring": ring, "tag": tag, "data": u.duplicate(true), "target": node.position, "state": "idle", "anim_until": 0.0, "texture_path": ""}
+
+func _refresh_unit(entry: Dictionary, u: Dictionary) -> void:
+	var sprite: Sprite3D = entry["sprite"]
+	var char_id: String = str(u.get("char_id", ""))
+	var class_id: String = str(u.get("class_id", "swordsman"))
+	var use_character: bool = not char_id.is_empty() and str(ORIGINAL_CLASSES.get(char_id, class_id)) == class_id
+	var path: String = "res://assets/sprites/" + (char_id if use_character else class_id) + ".png"
+	var tex: Texture2D = _texture(path)
+	if tex == null:
+		path = "res://assets/sprites/" + class_id + ".png"
+		tex = _texture(path)
+	if tex != null and (sprite.texture == null or str(entry["texture_path"]) != path):
+		sprite.texture = tex
+		entry["texture_path"] = path
+	sprite.visible = tex != null
+	var fallback: Node3D = entry["fallback"]
+	fallback.visible = tex == null
+	var base: Dictionary = u.get("base", {})
+	var allocated: Dictionary = u.get("allocated", {})
+	var growth: Dictionary = u.get("growth", {})
+	var max_hp: float = float(u.get("max_hp", 70 + (int(base.get("vit", 10)) + int(growth.get("vit", 0)) + int(allocated.get("vit", 0))) * 5 + int(u.get("level", 1)) * 5))
+	max_hp = maxf(max_hp, float(u.get("hp", 1)))
+	var ratio: float = clampf(float(u.get("hp", 1)) / maxf(1.0, max_hp), 0.001, 1.0)
+	var fill: MeshInstance3D = entry["fill"]
+	fill.scale.x = ratio
+	fill.position.x = -(1.0 - ratio) * 0.285
+	var tint: Color = TEAM_COLORS.get(str(u.get("team", "enemy")), Color.WHITE)
+	fill.material_override = _material("hp_" + str(u.get("team", "enemy")), tint, true)
+	var ring: MeshInstance3D = entry["ring"]
+	ring.material_override = _material("ring_" + tint.to_html(), tint, true)
+	var tag: Label3D = entry["tag"]
+	tag.text = str(maxi(0, int(u.get("down", 3))))
+	if _font != null:
+		tag.font = _font
+	var health: Node3D = entry["health"]
+	health.visible = int(u.get("hp", 1)) > 0
+
+func _apply_theme(map: Dictionary, index: int) -> void:
+	var theme: String = str(map.get("theme", "harbor"))
+	var colors: Array[Color] = [Color("779bc5"), Color("ffd49a"), Color("9fbbb8"), Color("c4d7eb"), Color("f4d7b3")]
+	var backgrounds: Array[Color] = [Color("152938"), Color("3e4140"), Color("233c40"), Color("344555"), Color("242433")]
+	var idx: int = clampi(index, 0, 4)
+	_sun.light_color = colors[idx]
+	_sun.light_energy = 0.95 if idx == 0 else 1.6
+	_sun.rotation_degrees = Vector3(-40.0 - idx * 4.0, -32.0 + idx * 17.0, 0)
+	_environment.background_color = backgrounds[idx]
+	_environment.ambient_light_color = colors[idx].lerp(Color.WHITE, 0.3)
+	_environment.ambient_light_energy = 0.54 if idx == 0 else 0.68
+	_environment.volumetric_fog_density = 0.014 if idx == 2 else 0.008
+	_environment.volumetric_fog_albedo = colors[idx]
+	_environment.fog_light_color = backgrounds[idx].lightened(0.2)
+	var gradient: Gradient = Gradient.new()
+	gradient.set_color(0, Color(0.01 + idx * 0.002, 0.014, 0.022, 1))
+	gradient.set_color(1, colors[idx].lerp(Color.WHITE, 0.86))
+	gradient.add_point(0.4, Color(0.39, 0.40, 0.42, 1))
+	var lut: GradientTexture1D = GradientTexture1D.new()
+	lut.gradient = gradient
+	lut.width = 256
+	_environment.adjustment_color_correction = lut
+	_water_material.set_shader_parameter("deep_color", Color("152e43") if idx == 0 else Color("225b65"))
+	_water_material.set_shader_parameter("crest_color", Color("759ba7") if idx == 0 else Color("8cb8ae"))
+	_decor_root.set_meta("theme", theme)
+
+func _obstacle(tile: Dictionary, pos: Vector3, seed_id: int) -> void:
+	var kind: String = str(tile.get("type", "stone"))
+	var model: String = "tree" if kind == "forest" or kind == "grass" else "pillar"
+	if kind == "snow":
+		model = "pine"
+	elif kind == "wood" or kind == "roof":
+		model = "crate"
+	var prop: Node3D = _prop(model, pos, 0.45 if model == "tree" or model == "pine" else 0.55)
+	prop.rotation.y = float(seed_id % 4) * PI * 0.5
+
+func _build_border(w: int, d: int, theme: String, index: int) -> void:
+	var stone: StandardMaterial3D = _material("foundation", Color("263745"))
+	var plinth: MeshInstance3D = _box(_decor_root, Vector3(w + 1.0, 0.45, d + 1.0), stone)
+	plinth.position = Vector3((w - 1) * 0.5, -0.84, (d - 1) * 0.5)
+	var trim: MeshInstance3D = _box(_decor_root, Vector3(w + 1.15, 0.09, d + 1.15), _material("plinth_trim", Color("7b7969")))
+	trim.position = plinth.position + Vector3(0, -0.24, 0)
+	var ground: MeshInstance3D = _plane(_decor_root, Vector2(180, 180), _material("backdrop_" + str(index), _environment.background_color.lightened(0.025)))
+	ground.position = Vector3(w * 0.5, -1.15, d * 0.5)
+	for i: int in range(5):
+		var x: float = 1.0 + float(i) * float(w - 2) / 4.0
+		var prop_name: String = "pine" if index == 3 else "tree"
+		if index == 0 or theme.contains("harbor"):
+			prop_name = "house" if i % 2 == 0 else "crate"
+		elif index == 1:
+			prop_name = "pillar"
+		elif index == 4:
+			prop_name = "pillar" if i % 2 == 0 else "banner"
+		_prop(prop_name, Vector3(x, -0.6, -1.35), 0.9 if prop_name == "house" else 0.75)
+		if i % 2 == 0:
+			_add_torch(Vector3(x, 0.0, -0.65), float(i))
+	for j: int in range(3):
+		var z: float = 1.5 + float(j) * float(d - 3) * 0.5
+		_prop("banner" if j == 1 else "pillar", Vector3(-1.1, -0.55, z), 0.65)
+		_add_torch(Vector3(-0.65, -0.1, z), float(j + 5))
+	if index == 0:
+		_prop("boat", Vector3(w + 0.8, -0.3, d * 0.6), 0.85)
+		for i: int in range(4):
+			_prop("crate", Vector3(w + 0.1, -0.55, i * 1.3), 0.45)
+	if index == 3:
+		for i: int in range(w + 1):
+			var wall: MeshInstance3D = _box(_decor_root, Vector3(0.9, 1.15 + (i % 2) * 0.25, 0.5), _material("wall", Color("7a8a98")))
+			wall.position = Vector3(i - 0.5, 0.0, -1.05)
+		_prop("gate", Vector3(w * 0.5, 0.0, -1.7), 1.1)
+	for i: int in range(2):
+		var beam: SpotLight3D = SpotLight3D.new()
+		beam.position = Vector3(float(w) * (0.25 + i * 0.5), 9.0, -2.0)
+		beam.rotation_degrees = Vector3(-56, -20 + i * 35, 0)
+		beam.light_color = Color("b7d5ec") if index == 0 else Color("ffe5b7")
+		beam.light_energy = 2.0
+		beam.spot_range = 22.0
+		beam.spot_angle = 13.0
+		beam.light_volumetric_fog_energy = 6.0
+		_decor_root.add_child(beam)
+
+func _prop(kind: String, pos: Vector3, size: float) -> Node3D:
+	var holder: Node3D = Node3D.new()
+	holder.position = pos
+	holder.scale = Vector3.ONE * size
+	_decor_root.add_child(holder)
+	var slot: Dictionary = {"node": holder, "kind": kind, "loaded": false}
+	_prop_slots.append(slot)
+	var model: PackedScene = _model(kind)
+	if model != null:
+		holder.add_child(model.instantiate())
+		slot["loaded"] = true
+	else:
+		_prop_fallback(holder, kind)
+	return holder
+
+func _prop_fallback(parent: Node3D, kind: String) -> void:
+	var wood: StandardMaterial3D = _material("prop_wood", Color("69513c"))
+	var stone: StandardMaterial3D = _material("prop_stone", Color("8c9690"))
+	if kind == "tree" or kind == "pine":
+		var trunk: MeshInstance3D = _box(parent, Vector3(0.17, 1.0, 0.17), wood)
+		trunk.position.y = 0.5
+		for i: int in range(3):
+			var mesh: CylinderMesh = CylinderMesh.new()
+			mesh.top_radius = 0.04
+			mesh.bottom_radius = 0.68 - float(i) * 0.12
+			mesh.height = 0.85
+			mesh.radial_segments = 7
+			var leaves: MeshInstance3D = MeshInstance3D.new()
+			leaves.mesh = mesh
+			leaves.material_override = _material("leaves_" + str(i), Color("3f5f55").lightened(i * 0.055))
+			leaves.position.y = 0.9 + i * 0.45
+			parent.add_child(leaves)
+	elif kind == "house" or kind == "gate":
+		var house: MeshInstance3D = _box(parent, Vector3(1.5, 1.5, 1.25), _material("plaster", Color("c2b296")))
+		house.position.y = 0.75
+		var roof: MeshInstance3D = _box(parent, Vector3(1.8, 0.16, 1.55), _material("roof_fallback", Color("4e6271")))
+		roof.position.y = 1.65
+		roof.rotation.z = -0.12
+		var door: MeshInstance3D = _box(parent, Vector3(0.44, 0.9, 0.04), wood)
+		door.position = Vector3(0, 0.45, 0.65)
+	elif kind == "banner":
+		var pole: MeshInstance3D = _box(parent, Vector3(0.06, 2.0, 0.06), wood)
+		pole.position.y = 1.0
+		var flag: MeshInstance3D = _box(parent, Vector3(0.65, 0.85, 0.03), _material("banner_cloth", Color("a55d4d")))
+		flag.position = Vector3(0.3, 1.45, 0)
+	elif kind == "boat":
+		var hull: MeshInstance3D = _box(parent, Vector3(1, 0.42, 2.6), wood)
+		hull.position.y = 0.15
+		var mast: MeshInstance3D = _box(parent, Vector3(0.07, 2.0, 0.07), wood)
+		mast.position.y = 1.1
+		var sail: MeshInstance3D = _box(parent, Vector3(0.9, 1.3, 0.025), _material("sail", Color("d8ccac")))
+		sail.position = Vector3(0.45, 1.4, 0)
+	elif kind == "pillar":
+		var pillar: MeshInstance3D = _box(parent, Vector3(0.38, 1.7, 0.38), stone)
+		pillar.position.y = 0.85
+		var cap: MeshInstance3D = _box(parent, Vector3(0.62, 0.16, 0.62), stone)
+		cap.position.y = 1.75
+	else:
+		var crate: MeshInstance3D = _box(parent, Vector3(0.7, 0.65, 0.7), wood)
+		crate.position.y = 0.325
+
+func _add_torch(pos: Vector3, phase: float) -> void:
+	_prop("torch", pos, 0.65)
+	var flame: MeshInstance3D = _sphere(_decor_root, 0.085, _material("flame", Color(1.0, 0.48, 0.13), true, 4.0))
+	flame.position = pos + Vector3.UP * 0.9
+	var light: OmniLight3D = OmniLight3D.new()
+	light.position = flame.position + Vector3.UP * 0.12
+	light.light_color = Color("ffae61")
+	light.light_energy = 1.4
+	light.omni_range = 3.8
+	light.omni_attenuation = 1.5
+	light.light_volumetric_fog_energy = 2.0
+	_decor_root.add_child(light)
+	_torches.append({"light": light, "phase": phase})
+
+func _build_weather(map: Dictionary, w: int, d: int) -> void:
+	var weather: String = str(map.get("weather", "clear"))
+	var theme: String = str(map.get("theme", ""))
+	var particle: CPUParticles3D = CPUParticles3D.new()
+	particle.name = "Weather_" + weather
+	particle.amount = 120 if weather == "rain" else 64
+	particle.lifetime = 4.0
+	particle.preprocess = 3.0
+	particle.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	particle.emission_box_extents = Vector3(w * 0.55, 1.0, d * 0.55)
+	particle.position = Vector3(w * 0.5, 6.0, d * 0.5)
+	particle.direction = Vector3(0.15, -1, 0.08)
+	particle.spread = 12.0
+	particle.gravity = Vector3(0, -0.15, 0)
+	particle.initial_velocity_min = 0.4
+	particle.initial_velocity_max = 0.9
+	particle.scale_amount_min = 0.7
+	particle.scale_amount_max = 1.3
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2(0.035, 0.035)
+	var color: Color = Color(0.93, 0.88, 0.69, 0.55)
+	if weather == "rain":
+		mesh.size = Vector2(0.012, 0.24)
+		particle.initial_velocity_min = 4.0
+		particle.initial_velocity_max = 6.0
+		color = Color(0.68, 0.83, 0.9, 0.42)
+	elif weather == "snow":
+		mesh.size = Vector2(0.045, 0.045)
+		particle.spread = 35.0
+		color = Color(0.9, 0.96, 1, 0.8)
+	elif theme.contains("forest") or theme.contains("canyon"):
+		mesh.size = Vector2(0.06, 0.03)
+		color = Color(0.76, 0.58, 0.28, 0.75)
+	else:
+		particle.position.y = 2.0
+		particle.emission_box_extents.y = 1.5
+		particle.direction = Vector3.UP
+		particle.gravity = Vector3.ZERO
+		particle.initial_velocity_min = 0.04
+		particle.initial_velocity_max = 0.12
+	var mat: StandardMaterial3D = _material("weather_" + weather + theme, color, true, 0.4)
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mesh.material = mat
+	particle.mesh = mesh
+	_decor_root.add_child(particle)
+	_particles.append(particle)
+	particle.emitting = bool(_settings.get("particles", true))
+
+func _queue_movement(event: Dictionary) -> void:
+	var id: String = str(event.get("actor", ""))
+	if not _units.has(id):
+		return
+	var entry: Dictionary = _units[id]
+	var path: Array = event.get("path", [])
+	var waypoints: Array[Vector3] = []
+	for raw: Variant in path:
+		if raw is Dictionary:
+			waypoints.append(_unit_position(raw))
+	entry["waypoints"] = waypoints
+
+func _play_event(event: Dictionary) -> void:
+	var kind: String = str(event.get("type", "hit"))
+	var actor_id: String = str(event.get("actor", ""))
+	var target_id: String = str(event.get("target", actor_id))
+	var entry: Dictionary = _units.get(actor_id, {})
+	var target: Dictionary = _units.get(target_id, entry)
+	var color: Color = ELEMENT_COLORS.get(str(event.get("element", "")), Color("ffe2a1"))
+	if not entry.is_empty() and (kind == "attack" or kind == "cast"):
+		entry["state"] = kind
+		entry["anim_until"] = _clock + 0.65
+	if target.is_empty():
+		return
+	var pos: Vector3 = target["target"]
+	if kind == "move":
+		return
+	if kind == "hit":
+		target["state"] = "hit"
+		target["anim_until"] = _clock + 0.45
+		_shake = 0.075
+	if kind == "heal" or kind == "recruit":
+		color = Color("a4edba")
+	if kind == "down":
+		color = Color("d4878b")
+	var ring: MeshInstance3D = _ring(_fx_root, 0.2, color, 0.04)
+	ring.position = pos + Vector3.UP * 0.09
+	_effects.append({"node": ring, "age": 0.0, "life": 0.7, "mode": "ring"})
+	if kind == "attack" and not entry.is_empty():
+		var start: Vector3 = entry["target"] + Vector3.UP * 0.8
+		var projectile: MeshInstance3D = _sphere(_fx_root, 0.055, _material("projectile_" + color.to_html(), color, true, 2.0))
+		projectile.position = start
+		_effects.append({"node": projectile, "age": 0.0, "life": 0.35, "mode": "projectile", "from": start, "to": pos + Vector3.UP * 0.6})
+	elif kind == "cast" or kind == "phase":
+		for i: int in range(8):
+			var orb: MeshInstance3D = _sphere(_fx_root, 0.04, _material("spell_" + color.to_html(), color, true, 2.5))
+			orb.position = pos + Vector3(sin(i * TAU / 8.0) * 0.45, 0.1, cos(i * TAU / 8.0) * 0.45)
+			_effects.append({"node": orb, "age": 0.0, "life": 0.9, "mode": "rise"})
+	var amount: int = int(event.get("amount", 0))
+	var text: String = str(amount) if amount != 0 else ""
+	if kind == "heal":
+		text = "+" + str(amount)
+	elif kind == "down":
+		text = "倒地"
+	elif kind == "card":
+		text = "战意"
+	elif kind == "recruit":
+		text = "加入"
+	elif kind == "level":
+		text = "升级"
+	if not text.is_empty():
+		var label: Label3D = Label3D.new()
+		label.text = text
+		label.position = pos + Vector3.UP * 1.5
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 40
+		label.pixel_size = 0.009
+		label.modulate = color
+		label.outline_size = 9
+		label.outline_modulate = Color("162332")
+		if _font != null:
+			label.font = _font
+		_fx_root.add_child(label)
+		_effects.append({"node": label, "age": 0.0, "life": 1.1, "mode": "rise"})
+
+func _process_effects(dt: float) -> void:
+	for i: int in range(_effects.size() - 1, -1, -1):
+		var entry: Dictionary = _effects[i]
+		var node: Node3D = entry["node"]
+		var age: float = float(entry["age"]) + dt * _speed
+		entry["age"] = age
+		var life: float = float(entry["life"])
+		if age >= life:
+			node.free()
+			_effects.remove_at(i)
+			continue
+		var fraction: float = age / life
+		match str(entry["mode"]):
+			"ring":
+				node.scale = Vector3.ONE * (1.0 + fraction * 3.2)
+				var mesh: GeometryInstance3D = node as GeometryInstance3D
+				mesh.transparency = fraction
+			"rise":
+				node.position.y += dt * _speed * 0.65
+				if node is GeometryInstance3D:
+					(node as GeometryInstance3D).transparency = maxf(0.0, (fraction - 0.5) * 2.0)
+			"projectile":
+				var start: Vector3 = entry["from"]
+				var finish: Vector3 = entry["to"]
+				node.position = start.lerp(finish, fraction) + Vector3.UP * sin(fraction * PI) * 0.5
+
+func _update_hover() -> void:
+	var cell: Vector2i = pick_tile(get_viewport().get_mouse_position())
+	if cell != _hover_cell:
+		_hover_cell = cell
+		tile_hovered.emit(cell.x, cell.y)
+	_hover.visible = cell.x >= 0
+	if _hover.visible:
+		_hover.position = Vector3(cell.x, _height(cell.x, cell.y) + 0.035, cell.y)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse: InputEventMouseButton = event as InputEventMouseButton
+		if mouse.button_index == MOUSE_BUTTON_LEFT and mouse.pressed and visible:
+			var cell: Vector2i = pick_tile(mouse.position)
+			if cell.x >= 0:
+				tile_clicked.emit(cell.x, cell.y)
+				get_viewport().set_input_as_handled()
+
+func pick_tile(screen_position: Vector2) -> Vector2i:
+	if camera == null or _battle.is_empty():
+		return Vector2i(-1, -1)
+	var origin: Vector3 = camera.project_ray_origin(screen_position)
+	var direction: Vector3 = camera.project_ray_normal(screen_position)
+	if absf(direction.y) < 0.0001:
+		return Vector2i(-1, -1)
+	var map: Dictionary = _battle.get("map", {})
+	var tiles: Array = map.get("tiles", [])
+	var w: int = int(map.get("width", 1))
+	var best_distance: float = INF
+	var best: Vector2i = Vector2i(-1, -1)
+	for i: int in range(tiles.size()):
+		var tile: Dictionary = tiles[i]
+		var y: float = float(tile.get("h", 0)) * HEIGHT_STEP
+		var distance: float = (y - origin.y) / direction.y
+		if distance < 0 or distance >= best_distance:
+			continue
+		var point: Vector3 = origin + direction * distance
+		var x: int = int(tile.get("x", i % w))
+		var z: int = int(tile.get("z", i / w))
+		if absf(point.x - x) <= 0.5 and absf(point.z - z) <= 0.5:
+			best_distance = distance
+			best = Vector2i(x, z)
+	return best
+
+func _inside(x: int, z: int) -> bool:
+	var map: Dictionary = _battle.get("map", {})
+	return x >= 0 and z >= 0 and x < int(map.get("width", 0)) and z < int(map.get("height", 0))
+
+func _height(x: int, z: int) -> float:
+	if not _inside(x, z):
+		return 0.0
+	var map: Dictionary = _battle.get("map", {})
+	var tiles: Array = map.get("tiles", [])
+	var idx: int = x + z * int(map.get("width", 1))
+	if idx >= tiles.size():
+		return 0.0
+	var tile: Dictionary = tiles[idx]
+	return float(tile.get("h", 0)) * HEIGHT_STEP
+
+func _unit_position(u: Dictionary) -> Vector3:
+	var x: int = int(u.get("x", 0))
+	var z: int = int(u.get("z", 0))
+	return Vector3(x, _height(x, z) + 0.018, z)
+
+func _direction_facing(direction: Vector3) -> int:
+	if absf(direction.x) > absf(direction.z):
+		return 1 if direction.x > 0 else 3
+	return 2 if direction.z > 0 else 0
+
+func _reload_resources() -> void:
+	if _font == null and ResourceLoader.exists("res://assets/fonts/grey-crown.otf"):
+		_font = load("res://assets/fonts/grey-crown.otf") as Font
+	for kind: Variant in TERRAIN_COLORS:
+		var material_key: String = "terrain_" + str(kind)
+		if _materials.has(material_key):
+			var mat: StandardMaterial3D = _materials[material_key]
+			if mat.albedo_texture == null:
+				mat.albedo_texture = _texture("res://assets/tiles/" + str(kind) + ".png")
+	for slot: Dictionary in _prop_slots:
+		if bool(slot["loaded"]):
+			continue
+		var model: PackedScene = _model(str(slot["kind"]))
+		if model != null:
+			var holder: Node3D = slot["node"]
+			_clear(holder)
+			holder.add_child(model.instantiate())
+			slot["loaded"] = true
+
+func _texture(path: String) -> Texture2D:
+	if _textures.has(path):
+		return _textures[path] as Texture2D
+	if not ResourceLoader.exists(path):
+		return null
+	var tex: Texture2D = load(path) as Texture2D
+	if tex != null:
+		_textures[path] = tex
+	return tex
+
+func _model(kind: String) -> PackedScene:
+	if _models.has(kind):
+		return _models[kind] as PackedScene
+	var path: String = "res://assets/models/" + kind + ".glb"
+	if not ResourceLoader.exists(path):
+		return null
+	var scene: PackedScene = load(path) as PackedScene
+	if scene != null:
+		_models[kind] = scene
+	return scene
+
+func _terrain_material(kind: String) -> StandardMaterial3D:
+	var color: Color = TERRAIN_COLORS.get(kind, Color.WHITE)
+	var mat: StandardMaterial3D = _material("terrain_" + kind, color)
+	var tex: Texture2D = _texture("res://assets/tiles/" + kind + ".png")
+	if tex != null:
+		mat.albedo_texture = tex
+		mat.albedo_color = Color.WHITE
+	return mat
+
+func _material(key: String, color: Color, unshaded: bool = false, glow: float = 0.0) -> StandardMaterial3D:
+	if _materials.has(key):
+		return _materials[key] as StandardMaterial3D
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.88
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if color.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if unshaded:
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if glow > 0.0:
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = glow
+	_materials[key] = mat
+	return mat
+
+func _box(parent: Node3D, size: Vector3, mat: Material) -> MeshInstance3D:
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = size
+	return _mesh(parent, mesh, mat)
+
+func _plane(parent: Node3D, size: Vector2, mat: Material) -> MeshInstance3D:
+	var mesh: PlaneMesh = PlaneMesh.new()
+	mesh.size = size
+	var node: MeshInstance3D = _mesh(parent, mesh, mat)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+func _quad(parent: Node3D, size: Vector2, mat: Material) -> MeshInstance3D:
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = size
+	var node: MeshInstance3D = _mesh(parent, mesh, mat)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+func _sphere(parent: Node3D, radius: float, mat: Material) -> MeshInstance3D:
+	var mesh: SphereMesh = SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	return _mesh(parent, mesh, mat)
+
+func _ring(parent: Node3D, radius: float, color: Color, thickness: float) -> MeshInstance3D:
+	var mesh: TorusMesh = TorusMesh.new()
+	mesh.inner_radius = radius - thickness
+	mesh.outer_radius = radius + thickness
+	mesh.rings = 24
+	mesh.ring_segments = 6
+	var node: MeshInstance3D = _mesh(parent, mesh, _material("ring_" + color.to_html(), color, true))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+func _mesh(parent: Node3D, mesh: Mesh, mat: Material) -> MeshInstance3D:
+	var node: MeshInstance3D = MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = mat
+	parent.add_child(node)
+	return node
+
+func _clear(node: Node) -> void:
+	for child: Node in node.get_children():
+		child.free()

@@ -1,0 +1,99 @@
+extends SceneTree
+
+var errors: int=0
+var checks: int=0
+var app: Node
+
+func check(value: bool, message: String) -> void:
+	checks+=1
+	if not value:
+		errors+=1
+		push_error("UI FAIL: "+message)
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func click_text(text: String, parent: Node) -> bool:
+	for n: Node in parent.find_children("*","Button",true,false):
+		if str(n.text).contains(text) and not n.disabled:
+			n.pressed.emit()
+			return true
+	return false
+
+func run() -> void:
+	app=load("res://main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	await process_frame
+	app.auto_test=true
+	check(app.screen=="title","title opens")
+	check(click_text("新游戏",app.ui),"new game button wired")
+	check(is_instance_valid(app.modal),"difficulty modal opens")
+	check(click_text("简单",app.modal),"difficulty button wired")
+	check(app.screen=="dialogue","new game opens prologue")
+	var count: int=0
+	while app.screen=="dialogue" and count<60:
+		app.advance_dialogue()
+		count+=1
+	check(app.screen=="world","prologue completes")
+	app.chapter_intro(0)
+	check(app.screen=="chapter","chapter card")
+	app.begin_chapter(0)
+	count=0
+	while app.screen=="dialogue" and count<60:
+		app.advance_dialogue();count+=1
+	check(app.screen=="camp" and app.camp_tab=="出战","prebattle reaches deployment")
+	app.start_battle()
+	check(app.screen=="battle","battle starts")
+	var b: Dictionary=app.battle
+	var guard: int=0
+	while Core.active_unit(b).team!="player" and guard<30:
+		Core.ai_turn(b);guard+=1
+	app.refresh_battle()
+	var u: Dictionary=Core.active_unit(b)
+	check(u.team=="player","player WT reached")
+	var cells: Dictionary=Core.reachable(b,u)
+	for pos: Dictionary in cells.values():
+		if pos.cost>0:
+			app.on_tile(pos.x,pos.z)
+			check(u.moved,"mouse tile handler moves unit")
+			break
+	app.action_lock=0
+	app.show_facing()
+	check(is_instance_valid(app.modal),"facing opens")
+	check(click_text("北",app.modal),"facing ends turn")
+	check(Core.active_unit(b).id!=u.id,"WT advances")
+	app.show_settings()
+	check(is_instance_valid(app.modal),"settings opens")
+	app.set_crt(2)
+	check(app.crt.get_shader_parameter("enabled")==1.0,"CRT preset enables fullscreen effect")
+	app.set_crt(0)
+	app.close_modal()
+	for tab: String in ["队伍","成长","技能","装备","转职","商店","人物志","出战"]:
+		app.show_camp(tab)
+		check(app.screen=="camp","camp tab "+tab)
+	app.campaign.chapter=2
+	app.campaign.route=""
+	app.show_choice()
+	app.select_route("order")
+	check(app.campaign.route=="order","route selection survives preview battle")
+	check(Core.roster_unit(app.campaign,"tang").departed,"companion leaves")
+	check(not Core.roster_unit(app.campaign,"su").is_empty(),"route companion joins")
+	for route: String in ["order","chaos"]:
+		app.campaign=Core.new_campaign("easy")
+		app.campaign.chapter=2
+		app.campaign.phase="world"
+		Core.choose_route(app.campaign,route)
+		app.campaign.chapter=5
+		app.play_scenes(["ending"+route.capitalize()],app.show_ending)
+		count=0
+		while app.screen=="dialogue" and count<80:
+			app.advance_dialogue();count+=1
+		check(app.screen=="ending","ending reachable "+route)
+	app.audio.shutdown()
+	await create_timer(0.1).timeout
+	app.queue_free()
+	await process_frame
+	await create_timer(0.1).timeout
+	print("UI_RESULTS",checks," checks, ",errors," errors")
+	quit(1 if errors>0 else 0)
