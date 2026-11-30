@@ -19,9 +19,9 @@
 
 | Feature | Status | Scope | Summary | Docs |
 |---|---|---|---|---|
-| 立体战斗 | designed | 完整版 | WT、寻路、高度、侧背、预览、AI | [规则](features/combat/design.md) |
-| 成长与营地 | designed | 完整版 | 八职业、技能、装备、编队、招募、存档 | [规则](features/progression/design.md) |
-| 战役与演出 | designed | 完整版 | 五关、双路线、人物与完整演出 | [内容](features/campaign/design.md) |
+| 立体战斗 | implemented | 完整版 | WT、寻路、高度、侧背、预览、AI | [规则](features/combat/design.md) |
+| 成长与营地 | implemented | 完整版 | 八职业、技能、装备、编队、招募、存档 | [规则](features/progression/design.md) |
+| 战役与演出 | implemented | 完整版 | 五关、双路线、人物与完整演出 | [内容](features/campaign/design.md) |
 
 ## 核心循环与界面
 

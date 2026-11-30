@@ -1,0 +1,4561 @@
+{
+  "schema_version": 2,
+  "project": "Grey Crown",
+  "source": "Original procedural",
+  "license": "CC0-1.0",
+  "art_direction": {
+    "palette": [
+      "#111c2c",
+      "#28394b",
+      "#8ca9a3",
+      "#d4b079",
+      "#d5714d",
+      "#ede2c8"
+    ],
+    "style": "Hand-authored stepped pixel clusters, upper-left light, dark blue outlines, rust/pine/ivory accents",
+    "sprite_sampling": "nearest, no mipmaps",
+    "model_up": "glTF +Y; author Blender +Z; one unit = one meter"
+  },
+  "generation": {
+    "raster_audio": "python scripts/generate_assets.py",
+    "all": "python scripts/generate_assets.py --all",
+    "models": "Blender 5.2 --background --python scripts/generate_models.py",
+    "seed": "deterministic per asset",
+    "external_media_used": false,
+    "visual_inspection": "Native-grid representative and contact sheets generated for inspection; in-game acceptance performed by main integration task"
+  },
+  "assets": [
+    {
+      "id": "shen",
+      "path": "assets/sprites/shen.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu",
+      "path": "assets/sprites/lu.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 23,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang",
+      "path": "assets/sprites/tang.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen",
+      "path": "assets/sprites/wen.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi",
+      "path": "assets/sprites/chi.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan",
+      "path": "assets/sprites/ruan.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su",
+      "path": "assets/sprites/su.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye",
+      "path": "assets/sprites/ye.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei",
+      "path": "assets/sprites/pei.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi",
+      "path": "assets/sprites/qi.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "swordsman",
+      "path": "assets/sprites/swordsman.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "knight",
+      "path": "assets/sprites/knight.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 21,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "archer",
+      "path": "assets/sprites/archer.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "mage",
+      "path": "assets/sprites/mage.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "cleric",
+      "path": "assets/sprites/cleric.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rogue",
+      "path": "assets/sprites/rogue.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 21,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "oath",
+      "path": "assets/sprites/oath.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 21,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "star",
+      "path": "assets/sprites/star.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain",
+      "path": "assets/sprites/captain.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "civilian",
+      "path": "assets/sprites/civilian.png",
+      "kind": "sprite",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        768,
+        192
+      ],
+      "mode": "RGBA",
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "rows": 4,
+      "states": [
+        "idle",
+        "walk",
+        "attack",
+        "cast",
+        "hit",
+        "down"
+      ],
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "frames_per_state": 4,
+      "pivot_pixels": [
+        16,
+        44
+      ],
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 20,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shen-normal",
+      "path": "assets/portraits/shen-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "shen",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shen-angry",
+      "path": "assets/portraits/shen-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "shen",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shen-sad",
+      "path": "assets/portraits/shen-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "shen",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu-normal",
+      "path": "assets/portraits/lu-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "lu",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu-angry",
+      "path": "assets/portraits/lu-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "lu",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu-sad",
+      "path": "assets/portraits/lu-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "lu",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang-normal",
+      "path": "assets/portraits/tang-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "tang",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang-angry",
+      "path": "assets/portraits/tang-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "tang",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang-sad",
+      "path": "assets/portraits/tang-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "tang",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen-normal",
+      "path": "assets/portraits/wen-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "wen",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen-angry",
+      "path": "assets/portraits/wen-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "wen",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen-sad",
+      "path": "assets/portraits/wen-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "wen",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi-normal",
+      "path": "assets/portraits/chi-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "chi",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi-angry",
+      "path": "assets/portraits/chi-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "chi",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 13,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi-sad",
+      "path": "assets/portraits/chi-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "chi",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 14,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan-normal",
+      "path": "assets/portraits/ruan-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "ruan",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan-angry",
+      "path": "assets/portraits/ruan-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "ruan",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 13,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan-sad",
+      "path": "assets/portraits/ruan-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "ruan",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 14,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su-normal",
+      "path": "assets/portraits/su-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "su",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su-angry",
+      "path": "assets/portraits/su-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "su",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su-sad",
+      "path": "assets/portraits/su-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "su",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye-normal",
+      "path": "assets/portraits/ye-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "ye",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye-angry",
+      "path": "assets/portraits/ye-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "ye",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye-sad",
+      "path": "assets/portraits/ye-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "ye",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei-normal",
+      "path": "assets/portraits/pei-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "pei",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei-angry",
+      "path": "assets/portraits/pei-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "pei",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei-sad",
+      "path": "assets/portraits/pei-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "pei",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi-normal",
+      "path": "assets/portraits/qi-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "qi",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi-angry",
+      "path": "assets/portraits/qi-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "qi",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi-sad",
+      "path": "assets/portraits/qi-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "qi",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain-normal",
+      "path": "assets/portraits/captain-normal.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "normal",
+      "character": "captain",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain-angry",
+      "path": "assets/portraits/captain-angry.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "angry",
+      "character": "captain",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain-sad",
+      "path": "assets/portraits/captain-sad.png",
+      "kind": "portrait",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "emotion": "sad",
+      "character": "captain",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass",
+      "path": "assets/tiles/grass.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "road",
+      "path": "assets/tiles/road.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "stone",
+      "path": "assets/tiles/stone.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "forest",
+      "path": "assets/tiles/forest.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 5,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shallow",
+      "path": "assets/tiles/shallow.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "deep",
+      "path": "assets/tiles/deep.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "swamp",
+      "path": "assets/tiles/swamp.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 5,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sand",
+      "path": "assets/tiles/sand.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "snow",
+      "path": "assets/tiles/snow.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wood",
+      "path": "assets/tiles/wood.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 5,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "roof",
+      "path": "assets/tiles/roof.png",
+      "kind": "tile",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "seamless_edges": true,
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "title",
+      "path": "assets/audio/title.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 21.818188,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5558060873540484,
+      "bpm": 88,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "dorian",
+      "key_midi": 50,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "flute answer",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.300750732421875,
+        "peak_dbfs": -10.4359,
+        "rms": 0.07943039598498225,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          2.0849699312822444e-08,
+          -5.857148234629366e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09425369352993936,
+        "last_second_rms": 0.08377129503848833,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "world",
+      "path": "assets/audio/world.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 18.461531,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5513751591014526,
+      "bpm": 104,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "major",
+      "key_midi": 55,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "flute answer",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.330963134765625,
+        "peak_dbfs": -9.6044,
+        "rms": 0.07943040319487205,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          7.851921605568336e-09,
+          1.6478703895896703e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08787942972018431,
+        "last_second_rms": 0.07389987005380222,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "story",
+      "path": "assets/audio/story.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 20.869563,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5676389271102851,
+      "bpm": 92,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "major",
+      "key_midi": 57,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "flute answer",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.319305419921875,
+        "peak_dbfs": -9.9159,
+        "rms": 0.07943040436784696,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -1.4166039086154178e-09,
+          -2.0106636122283347e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.07690490024307252,
+        "last_second_rms": 0.08400576481328649,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tension",
+      "path": "assets/audio/tension.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 24.0,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.6467496778340708,
+      "bpm": 80,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "minor",
+      "key_midi": 48,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "flute answer",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.308013916015625,
+        "peak_dbfs": -10.2286,
+        "rms": 0.07943039488207371,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -1.1841456095377604e-08,
+          -3.85443369547526e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.07829584099213183,
+        "last_second_rms": 0.07621691455799949,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "battle",
+      "path": "assets/audio/battle.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 16.0,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5805451662690253,
+      "bpm": 120,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "dorian",
+      "key_midi": 50,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "horn",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.343841552734375,
+        "peak_dbfs": -9.2728,
+        "rms": 0.07943039376775453,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -2.9206275939941407e-09,
+          -4.947185516357422e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08201510203283158,
+        "last_second_rms": 0.08189046314940214,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "boss",
+      "path": "assets/audio/boss.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 15.0,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5808513849670932,
+      "bpm": 128,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "minor",
+      "key_midi": 46,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "horn",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.33935546875,
+        "peak_dbfs": -9.3869,
+        "rms": 0.07943041520166645,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          1.3860066731770834e-08,
+          9.854634602864583e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08881310558561444,
+        "last_second_rms": 0.07950839653987625,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "victory",
+      "path": "assets/audio/victory.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 17.142844,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5572402288754567,
+      "bpm": 112,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "major",
+      "key_midi": 55,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "horn",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.344512939453125,
+        "peak_dbfs": -9.2559,
+        "rms": 0.07943040705994155,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          5.674366615716106e-09,
+          -3.1153385341186464e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08223025065218446,
+        "last_second_rms": 0.0774295207813351,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "defeat",
+      "path": "assets/audio/defeat.wav",
+      "kind": "music",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 26.666656,
+      "normalization_target_rms_dbfs": -22,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5572373303964127,
+      "bpm": 72,
+      "bars": 8,
+      "time_signature": "4/4",
+      "mode": "minor",
+      "key_midi": 50,
+      "voices": [
+        "bowed strings",
+        "bass strings",
+        "lute",
+        "flute",
+        "flute answer",
+        "frame drum",
+        "low drum"
+      ],
+      "composition": "Original modal A/B phrases and independent counterpoint; no melody sources",
+      "loop": true,
+      "checks": {
+        "sample_peak": 0.3349609375,
+        "peak_dbfs": -9.5001,
+        "rms": 0.07943040659795474,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -1.6450888384136088e-09,
+          6.258490146138729e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08296629632506353,
+        "last_second_rms": 0.08513540968921414,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_cursor",
+      "path": "assets/audio/sfx_cursor.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.6786629101073699,
+      "loop": false,
+      "sfx_id": "cursor",
+      "checks": {
+        "sample_peak": 0.281982421875,
+        "peak_dbfs": -10.9956,
+        "rms": 0.0999970592658952,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -6.556510925292969e-07,
+          -6.556510925292969e-07
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999970592658952,
+        "last_second_rms": 0.0999970592658952,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_confirm",
+      "path": "assets/audio/sfx_confirm.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.4820744747137913,
+      "loop": false,
+      "sfx_id": "confirm",
+      "checks": {
+        "sample_peak": 0.3524169921875,
+        "peak_dbfs": -9.0589,
+        "rms": 0.09999703500486239,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          3.454089164733887e-06,
+          3.454089164733887e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999703500486239,
+        "last_second_rms": 0.09999703500486239,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_cancel",
+      "path": "assets/audio/sfx_cancel.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.4787213832336462,
+      "loop": false,
+      "sfx_id": "cancel",
+      "checks": {
+        "sample_peak": 0.348541259765625,
+        "peak_dbfs": -9.1549,
+        "rms": 0.09999702091773502,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          1.9669532775878905e-07,
+          1.9669532775878905e-07
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999702091773502,
+        "last_second_rms": 0.09999702091773502,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_menu",
+      "path": "assets/audio/sfx_menu.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.3894172679589931,
+      "loop": false,
+      "sfx_id": "menu",
+      "checks": {
+        "sample_peak": 0.33087158203125,
+        "peak_dbfs": -9.6068,
+        "rms": 0.09999686958410771,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -8.738040924072265e-06,
+          -8.738040924072265e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999686958410771,
+        "last_second_rms": 0.09999686958410771,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_stepGrass",
+      "path": "assets/audio/sfx_stepGrass.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 1.1147014435308886,
+      "loop": false,
+      "sfx_id": "stepGrass",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.07563757873178717,
+        "rms_dbfs": -22.4252,
+        "dc_offset": [
+          0.0002741396427154541,
+          0.0002741396427154541
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.07563757873178717,
+        "last_second_rms": 0.07563757873178717,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_stepStone",
+      "path": "assets/audio/sfx_stepStone.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.9670476065608775,
+      "loop": false,
+      "sfx_id": "stepStone",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.08234173589452592,
+        "rms_dbfs": -21.6876,
+        "dc_offset": [
+          -0.00014448165893554688,
+          -0.00014448165893554688
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08234173589452592,
+        "last_second_rms": 0.08234173589452592,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_stepWater",
+      "path": "assets/audio/sfx_stepWater.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.8587860660748918,
+      "loop": false,
+      "sfx_id": "stepWater",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.06688702901645589,
+        "rms_dbfs": -23.4932,
+        "dc_offset": [
+          -2.6029348373413085e-05,
+          -2.6029348373413085e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.06688702901645589,
+        "last_second_rms": 0.06688702901645589,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_sword",
+      "path": "assets/audio/sfx_sword.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.8765260879599347,
+      "loop": false,
+      "sfx_id": "sword",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.053575269928964143,
+        "rms_dbfs": -25.4207,
+        "dc_offset": [
+          -3.575384616851807e-05,
+          -3.575384616851807e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.053575269928964143,
+        "last_second_rms": 0.053575269928964143,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_arrow",
+      "path": "assets/audio/sfx_arrow.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 1.9657225234745748,
+      "loop": false,
+      "sfx_id": "arrow",
+      "checks": {
+        "sample_peak": 0.612091064453125,
+        "peak_dbfs": -4.2637,
+        "rms": 0.0999967872331171,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          5.3644180297851564e-08,
+          5.3644180297851564e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999967872331171,
+        "last_second_rms": 0.0999967872331171,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_fire",
+      "path": "assets/audio/sfx_fire.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.6,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.9849442852272119,
+      "loop": false,
+      "sfx_id": "fire",
+      "checks": {
+        "sample_peak": 0.654693603515625,
+        "peak_dbfs": -3.6792,
+        "rms": 0.09999702122660861,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -2.2385915120442708e-05,
+          -2.2385915120442708e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999702122660861,
+        "last_second_rms": 0.09999702122660861,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_water",
+      "path": "assets/audio/sfx_water.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.6,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 1.1342152581764913,
+      "loop": false,
+      "sfx_id": "water",
+      "checks": {
+        "sample_peak": 0.399444580078125,
+        "peak_dbfs": -7.9709,
+        "rms": 0.09999693016742796,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -4.429817199707031e-06,
+          -4.429817199707031e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999693016742796,
+        "last_second_rms": 0.09999693016742796,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_wind",
+      "path": "assets/audio/sfx_wind.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.6,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.8502547716267528,
+      "loop": false,
+      "sfx_id": "wind",
+      "checks": {
+        "sample_peak": 0.5673828125,
+        "peak_dbfs": -4.9225,
+        "rms": 0.09999690203867849,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -6.644725799560547e-05,
+          -6.644725799560547e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999690203867849,
+        "last_second_rms": 0.09999690203867849,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_earth",
+      "path": "assets/audio/sfx_earth.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.6,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.4826067935197082,
+      "loop": false,
+      "sfx_id": "earth",
+      "checks": {
+        "sample_peak": 0.4075927734375,
+        "peak_dbfs": -7.7955,
+        "rms": 0.09999686698784346,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -8.869647979736328e-05,
+          -8.869647979736328e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999686698784346,
+        "last_second_rms": 0.09999686698784346,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_light",
+      "path": "assets/audio/sfx_light.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.45167121715816283,
+      "loop": false,
+      "sfx_id": "light",
+      "checks": {
+        "sample_peak": 0.372344970703125,
+        "peak_dbfs": -8.5811,
+        "rms": 0.09999695050571601,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          1.4647841453552246e-05,
+          2.796947956085205e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999695050571601,
+        "last_second_rms": 0.09999695050571601,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_dark",
+      "path": "assets/audio/sfx_dark.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1.1,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.28900848309211835,
+      "loop": false,
+      "sfx_id": "dark",
+      "checks": {
+        "sample_peak": 0.22308349609375,
+        "peak_dbfs": -13.0307,
+        "rms": 0.09999695844921182,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          6.0601667924360795e-06,
+          6.0601667924360795e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.10478223504355116,
+        "last_second_rms": 0.10219389368577755,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_heal",
+      "path": "assets/audio/sfx_heal.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1.15,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.46790965999941664,
+      "loop": false,
+      "sfx_id": "heal",
+      "checks": {
+        "sample_peak": 0.3431396484375,
+        "peak_dbfs": -9.2906,
+        "rms": 0.09999689017819363,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          5.332283351732337e-07,
+          1.356705375339674e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.10651181740112109,
+        "last_second_rms": 0.0991002902630982,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_critical",
+      "path": "assets/audio/sfx_critical.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.7446799033433996,
+      "loop": false,
+      "sfx_id": "critical",
+      "checks": {
+        "sample_peak": 0.648773193359375,
+        "peak_dbfs": -3.7581,
+        "rms": 0.09999686323381671,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -0.00045843124389648436,
+          -0.00045843124389648436
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999686323381671,
+        "last_second_rms": 0.09999686323381671,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_dodge",
+      "path": "assets/audio/sfx_dodge.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 1.9374075722924164,
+      "loop": false,
+      "sfx_id": "dodge",
+      "checks": {
+        "sample_peak": 0.630767822265625,
+        "peak_dbfs": -4.0026,
+        "rms": 0.09999703664291089,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -3.874301910400391e-08,
+          -3.874301910400391e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999703664291089,
+        "last_second_rms": 0.09999703664291089,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_down",
+      "path": "assets/audio/sfx_down.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5225604528945584,
+      "loop": false,
+      "sfx_id": "down",
+      "checks": {
+        "sample_peak": 0.531341552734375,
+        "peak_dbfs": -5.4925,
+        "rms": 0.099996852783849,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          0.00020323693752288818,
+          0.00020323693752288818
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.099996852783849,
+        "last_second_rms": 0.099996852783849,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_level",
+      "path": "assets/audio/sfx_level.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1.35,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.4573891267033964,
+      "loop": false,
+      "sfx_id": "level",
+      "checks": {
+        "sample_peak": 0.359527587890625,
+        "peak_dbfs": -8.8854,
+        "rms": 0.09999699671015595,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -8.488407841435185e-06,
+          -1.1605156792534722e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.1124982380736146,
+        "last_second_rms": 0.09682617894204264,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_card",
+      "path": "assets/audio/sfx_card.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.47767311149987685,
+      "loop": false,
+      "sfx_id": "card",
+      "checks": {
+        "sample_peak": 0.3642578125,
+        "peak_dbfs": -8.7718,
+        "rms": 0.09999691144808635,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          4.491209983825683e-06,
+          4.491209983825683e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999691144808635,
+        "last_second_rms": 0.09999691144808635,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_persuadeOk",
+      "path": "assets/audio/sfx_persuadeOk.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.6,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.40578141016149644,
+      "loop": false,
+      "sfx_id": "persuadeOk",
+      "checks": {
+        "sample_peak": 0.321319580078125,
+        "peak_dbfs": -9.8613,
+        "rms": 0.0999969901948116,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          1.94390614827474e-06,
+          -1.19781494140625e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999969901948116,
+        "last_second_rms": 0.0999969901948116,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_persuadeNo",
+      "path": "assets/audio/sfx_persuadeNo.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.6,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.4888630466749355,
+      "loop": false,
+      "sfx_id": "persuadeNo",
+      "checks": {
+        "sample_peak": 0.31396484375,
+        "peak_dbfs": -10.0624,
+        "rms": 0.0999969618440343,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -1.590410868326823e-05,
+          -1.533190409342448e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999969618440343,
+        "last_second_rms": 0.0999969618440343,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_victory",
+      "path": "assets/audio/sfx_victory.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1.5,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.4791247802561513,
+      "loop": false,
+      "sfx_id": "victory",
+      "checks": {
+        "sample_peak": 0.35235595703125,
+        "peak_dbfs": -9.0604,
+        "rms": 0.09999695618180891,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -1.967112223307292e-06,
+          -2.705256144205729e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.1153676216569025,
+        "last_second_rms": 0.0930747812875303,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_defeat",
+      "path": "assets/audio/sfx_defeat.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1.4,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.5155143590771742,
+      "loop": false,
+      "sfx_id": "defeat",
+      "checks": {
+        "sample_peak": 0.3857421875,
+        "peak_dbfs": -8.2741,
+        "rms": 0.09999691095295514,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -3.2050268990652902e-06,
+          -3.787449428013393e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.11546594405056217,
+        "last_second_rms": 0.09276158735148196,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_shield",
+      "path": "assets/audio/sfx_shield.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.9922028784125176,
+      "loop": false,
+      "sfx_id": "shield",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.06155784233884098,
+        "rms_dbfs": -24.2143,
+        "dc_offset": [
+          -4.1350722312927246e-05,
+          -4.1350722312927246e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.06155784233884098,
+        "last_second_rms": 0.06155784233884098,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_revive",
+      "path": "assets/audio/sfx_revive.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1.5,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.60794300931668,
+      "loop": false,
+      "sfx_id": "revive",
+      "checks": {
+        "sample_peak": 0.410552978515625,
+        "peak_dbfs": -7.7326,
+        "rms": 0.09999691569136783,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -6.5733591715494794e-06,
+          -8.80114237467448e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.11391551857163645,
+        "last_second_rms": 0.09558023212745455,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_rain",
+      "path": "assets/audio/sfx_rain.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 2.4,
+      "normalization_target_rms_dbfs": -27,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.4343559589298609,
+      "loop": true,
+      "sfx_id": "rain",
+      "checks": {
+        "sample_peak": 0.20892333984375,
+        "peak_dbfs": -13.6003,
+        "rms": 0.04466703983690851,
+        "rms_dbfs": -27.0003,
+        "dc_offset": [
+          -5.7220458984375e-08,
+          -5.7220458984375e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.04555632625413358,
+        "last_second_rms": 0.04290860745666838,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_snow",
+      "path": "assets/audio/sfx_snow.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 2.0,
+      "normalization_target_rms_dbfs": -27,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 1.0325586574310153,
+      "loop": true,
+      "sfx_id": "snow",
+      "checks": {
+        "sample_peak": 0.21270751953125,
+        "peak_dbfs": -13.4443,
+        "rms": 0.044666970451839164,
+        "rms_dbfs": -27.0003,
+        "dc_offset": [
+          7.486343383789063e-08,
+          7.486343383789063e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.04587776946629376,
+        "last_second_rms": 0.04342242240465806,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_bell",
+      "path": "assets/audio/sfx_bell.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 1.4,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 1.325333735123365,
+      "loop": false,
+      "sfx_id": "bell",
+      "checks": {
+        "sample_peak": 0.571746826171875,
+        "peak_dbfs": -4.8559,
+        "rms": 0.09999695209175423,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          4.588535853794643e-06,
+          6.2622342790876115e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.1183179893283216,
+        "last_second_rms": 0.04270211700428444,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_page",
+      "path": "assets/audio/sfx_page.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.671106775946842,
+      "loop": false,
+      "sfx_id": "page",
+      "checks": {
+        "sample_peak": 0.339813232421875,
+        "peak_dbfs": -9.3752,
+        "rms": 0.09999694320861724,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -1.9219517707824706e-05,
+          -1.9219517707824706e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999694320861724,
+        "last_second_rms": 0.09999694320861724,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_coin",
+      "path": "assets/audio/sfx_coin.wav",
+      "kind": "sfx",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Project-authored deterministic Python / Blender synthesis; no external media",
+      "sample_rate": 32000,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "duration_seconds": 0.32,
+      "normalization_target_rms_dbfs": -20,
+      "peak_ceiling_dbfs": -3.5,
+      "normalization_gain": 0.6694237590238479,
+      "loop": false,
+      "sfx_id": "coin",
+      "checks": {
+        "sample_peak": 0.40582275390625,
+        "peak_dbfs": -7.8333,
+        "rms": 0.09999695924759054,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -2.1457672119140626e-07,
+          -2.1457672119140626e-07
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999695924759054,
+        "last_second_rms": 0.09999695924759054,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "house",
+      "path": "assets/models/house.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        2.1,
+        2.527,
+        2.075
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -1.05,
+          0.0,
+          -1.0375
+        ],
+        "aabb_max_godot": [
+          1.05,
+          2.527,
+          1.0375
+        ],
+        "dimensions_godot_xyz_m": [
+          2.1,
+          2.527,
+          2.075
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 2002,
+        "exported_vertices": 4220,
+        "low_poly_budget": true,
+        "materials": 13,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pine",
+      "path": "assets/models/pine.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        1.0242,
+        2.50424,
+        1.00864
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.5121,
+          0.0,
+          -0.50432
+        ],
+        "aabb_max_godot": [
+          0.5121,
+          2.50424,
+          0.50432
+        ],
+        "dimensions_godot_xyz_m": [
+          1.0242,
+          2.50424,
+          1.00864
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 332,
+        "exported_vertices": 564,
+        "low_poly_budget": true,
+        "materials": 4,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tree",
+      "path": "assets/models/tree.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        1.104075,
+        2.594055,
+        0.977019
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.552037,
+          0.0,
+          -0.48851
+        ],
+        "aabb_max_godot": [
+          0.552037,
+          2.594055,
+          0.48851
+        ],
+        "dimensions_godot_xyz_m": [
+          1.104075,
+          2.594055,
+          0.977019
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 412,
+        "exported_vertices": 834,
+        "low_poly_budget": true,
+        "materials": 4,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pillar",
+      "path": "assets/models/pillar.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        0.78,
+        2.2825,
+        0.78
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.39,
+          0.0,
+          -0.39
+        ],
+        "aabb_max_godot": [
+          0.39,
+          2.2825,
+          0.39
+        ],
+        "dimensions_godot_xyz_m": [
+          0.78,
+          2.2825,
+          0.78
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 772,
+        "exported_vertices": 1464,
+        "low_poly_budget": true,
+        "materials": 5,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "boat",
+      "path": "assets/models/boat.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        1.91584,
+        1.93,
+        2.331435
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.95792,
+          0.0,
+          -1.165718
+        ],
+        "aabb_max_godot": [
+          0.95792,
+          1.93,
+          1.165718
+        ],
+        "dimensions_godot_xyz_m": [
+          1.91584,
+          1.93,
+          2.331435
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 894,
+        "exported_vertices": 1708,
+        "low_poly_budget": true,
+        "materials": 5,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "gate",
+      "path": "assets/models/gate.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        2.76,
+        2.62,
+        0.94
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -1.38,
+          0.0,
+          -0.47
+        ],
+        "aabb_max_godot": [
+          1.38,
+          2.62,
+          0.47
+        ],
+        "dimensions_godot_xyz_m": [
+          2.76,
+          2.62,
+          0.94
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 820,
+        "exported_vertices": 1728,
+        "low_poly_budget": true,
+        "materials": 6,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "torch",
+      "path": "assets/models/torch.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        0.551613,
+        1.371131,
+        0.58
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.275806,
+          0.0,
+          -0.29
+        ],
+        "aabb_max_godot": [
+          0.275806,
+          1.371131,
+          0.29
+        ],
+        "dimensions_godot_xyz_m": [
+          0.551613,
+          1.371131,
+          0.58
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 244,
+        "exported_vertices": 432,
+        "low_poly_budget": true,
+        "materials": 6,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "crate",
+      "path": "assets/models/crate.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        0.8,
+        0.718,
+        0.6075
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.4,
+          0.0,
+          -0.30375
+        ],
+        "aabb_max_godot": [
+          0.4,
+          0.718,
+          0.30375
+        ],
+        "dimensions_godot_xyz_m": [
+          0.8,
+          0.718,
+          0.6075
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 336,
+        "exported_vertices": 668,
+        "low_poly_budget": true,
+        "materials": 6,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "banner",
+      "path": "assets/models/banner.glb",
+      "kind": "model",
+      "source": "Original procedural",
+      "license": "CC0-1.0",
+      "authoring": "Original Blender bpy geometry, Grey Crown palette; no external media",
+      "dimensions": [
+        0.96,
+        2.54,
+        0.48
+      ],
+      "units": "meters",
+      "pivot": "ground centre",
+      "source_up_axis": "Blender +Z",
+      "export_up_axis": "glTF / Godot +Y",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.48,
+          0.0,
+          -0.24
+        ],
+        "aabb_max_godot": [
+          0.48,
+          2.54,
+          0.24
+        ],
+        "dimensions_godot_xyz_m": [
+          0.96,
+          2.54,
+          0.48
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 207,
+        "exported_vertices": 379,
+        "low_poly_budget": true,
+        "materials": 5,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    }
+  ],
+  "technical_checks_passed": true
+}

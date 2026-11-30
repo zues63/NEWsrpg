@@ -1,0 +1,2763 @@
+{
+  "source": "Original procedural",
+  "counts": {
+    "sprite": 20,
+    "portrait": 33,
+    "tile": 11,
+    "music": 8,
+    "sfx": 32,
+    "model": 9
+  },
+  "technical_checks_passed": true,
+  "contact_sheets": [
+    "tests/asset-target.png",
+    "tests/sprites-contact.png",
+    "tests/portraits-contact.png",
+    "tests/shen-animation-contact.png",
+    "tests/tiles-contact.png"
+  ],
+  "assets": [
+    {
+      "id": "shen",
+      "kind": "sprite",
+      "path": "assets/sprites/shen.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu",
+      "kind": "sprite",
+      "path": "assets/sprites/lu.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 23,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang",
+      "kind": "sprite",
+      "path": "assets/sprites/tang.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen",
+      "kind": "sprite",
+      "path": "assets/sprites/wen.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi",
+      "kind": "sprite",
+      "path": "assets/sprites/chi.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan",
+      "kind": "sprite",
+      "path": "assets/sprites/ruan.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su",
+      "kind": "sprite",
+      "path": "assets/sprites/su.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye",
+      "kind": "sprite",
+      "path": "assets/sprites/ye.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei",
+      "kind": "sprite",
+      "path": "assets/sprites/pei.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi",
+      "kind": "sprite",
+      "path": "assets/sprites/qi.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "swordsman",
+      "kind": "sprite",
+      "path": "assets/sprites/swordsman.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "knight",
+      "kind": "sprite",
+      "path": "assets/sprites/knight.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 21,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "archer",
+      "kind": "sprite",
+      "path": "assets/sprites/archer.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "mage",
+      "kind": "sprite",
+      "path": "assets/sprites/mage.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "cleric",
+      "kind": "sprite",
+      "path": "assets/sprites/cleric.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rogue",
+      "kind": "sprite",
+      "path": "assets/sprites/rogue.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 21,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "oath",
+      "kind": "sprite",
+      "path": "assets/sprites/oath.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 21,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "star",
+      "kind": "sprite",
+      "path": "assets/sprites/star.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain",
+      "kind": "sprite",
+      "path": "assets/sprites/captain.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 22,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "civilian",
+      "kind": "sprite",
+      "path": "assets/sprites/civilian.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 20,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "all_96_frames_nonempty": true,
+        "direction_rows_distinct": true,
+        "states_distinct": true,
+        "unique_frames_per_animation": {
+          "north/idle": 4,
+          "north/walk": 4,
+          "north/attack": 4,
+          "north/cast": 4,
+          "north/hit": 4,
+          "north/down": 4,
+          "east/idle": 4,
+          "east/walk": 4,
+          "east/attack": 4,
+          "east/cast": 4,
+          "east/hit": 4,
+          "east/down": 4,
+          "south/idle": 4,
+          "south/walk": 4,
+          "south/attack": 4,
+          "south/cast": 4,
+          "south/hit": 4,
+          "south/down": 4,
+          "west/idle": 4,
+          "west/walk": 4,
+          "west/attack": 4,
+          "west/cast": 4,
+          "west/hit": 4,
+          "west/down": 4
+        },
+        "all_animation_keys_unique": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shen-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/shen-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shen-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/shen-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shen-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/shen-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/lu-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/lu-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lu-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/lu-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/tang-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/tang-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tang-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/tang-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/wen-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/wen-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wen-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/wen-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/chi-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/chi-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 13,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "chi-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/chi-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 14,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/ruan-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/ruan-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 13,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ruan-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/ruan-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 14,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/su-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/su-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "su-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/su-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/ye-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/ye-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 15,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ye-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/ye-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 16,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/pei-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/pei-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 17,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pei-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/pei-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/qi-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/qi-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "qi-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/qi-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain-normal",
+      "kind": "portrait",
+      "path": "assets/portraits/captain-normal.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain-angry",
+      "kind": "portrait",
+      "path": "assets/portraits/captain-angry.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 18,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "captain-sad",
+      "kind": "portrait",
+      "path": "assets/portraits/captain-sad.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 19,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass",
+      "kind": "tile",
+      "path": "assets/tiles/grass.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "road",
+      "kind": "tile",
+      "path": "assets/tiles/road.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "stone",
+      "kind": "tile",
+      "path": "assets/tiles/stone.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "forest",
+      "kind": "tile",
+      "path": "assets/tiles/forest.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 5,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "shallow",
+      "kind": "tile",
+      "path": "assets/tiles/shallow.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "deep",
+      "kind": "tile",
+      "path": "assets/tiles/deep.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "swamp",
+      "kind": "tile",
+      "path": "assets/tiles/swamp.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 5,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sand",
+      "kind": "tile",
+      "path": "assets/tiles/sand.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "snow",
+      "kind": "tile",
+      "path": "assets/tiles/snow.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 4,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wood",
+      "kind": "tile",
+      "path": "assets/tiles/wood.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 5,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "roof",
+      "kind": "tile",
+      "path": "assets/tiles/roof.png",
+      "checks": {
+        "size_correct": true,
+        "palette_colors": 3,
+        "limited_palette": true,
+        "binary_alpha": true,
+        "has_real_transparency": true,
+        "opposite_edges_equal": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "title",
+      "kind": "music",
+      "path": "assets/audio/title.wav",
+      "checks": {
+        "sample_peak": 0.300750732421875,
+        "peak_dbfs": -10.4359,
+        "rms": 0.07943039598498225,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          2.0849699312822444e-08,
+          -5.857148234629366e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09425369352993936,
+        "last_second_rms": 0.08377129503848833,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "world",
+      "kind": "music",
+      "path": "assets/audio/world.wav",
+      "checks": {
+        "sample_peak": 0.330963134765625,
+        "peak_dbfs": -9.6044,
+        "rms": 0.07943040319487205,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          7.851921605568336e-09,
+          1.6478703895896703e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08787942972018431,
+        "last_second_rms": 0.07389987005380222,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "story",
+      "kind": "music",
+      "path": "assets/audio/story.wav",
+      "checks": {
+        "sample_peak": 0.319305419921875,
+        "peak_dbfs": -9.9159,
+        "rms": 0.07943040436784696,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -1.4166039086154178e-09,
+          -2.0106636122283347e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.07690490024307252,
+        "last_second_rms": 0.08400576481328649,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tension",
+      "kind": "music",
+      "path": "assets/audio/tension.wav",
+      "checks": {
+        "sample_peak": 0.308013916015625,
+        "peak_dbfs": -10.2286,
+        "rms": 0.07943039488207371,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -1.1841456095377604e-08,
+          -3.85443369547526e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.07829584099213183,
+        "last_second_rms": 0.07621691455799949,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "battle",
+      "kind": "music",
+      "path": "assets/audio/battle.wav",
+      "checks": {
+        "sample_peak": 0.343841552734375,
+        "peak_dbfs": -9.2728,
+        "rms": 0.07943039376775453,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -2.9206275939941407e-09,
+          -4.947185516357422e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08201510203283158,
+        "last_second_rms": 0.08189046314940214,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "boss",
+      "kind": "music",
+      "path": "assets/audio/boss.wav",
+      "checks": {
+        "sample_peak": 0.33935546875,
+        "peak_dbfs": -9.3869,
+        "rms": 0.07943041520166645,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          1.3860066731770834e-08,
+          9.854634602864583e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08881310558561444,
+        "last_second_rms": 0.07950839653987625,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "victory",
+      "kind": "music",
+      "path": "assets/audio/victory.wav",
+      "checks": {
+        "sample_peak": 0.344512939453125,
+        "peak_dbfs": -9.2559,
+        "rms": 0.07943040705994155,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          5.674366615716106e-09,
+          -3.1153385341186464e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08223025065218446,
+        "last_second_rms": 0.0774295207813351,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "defeat",
+      "kind": "music",
+      "path": "assets/audio/defeat.wav",
+      "checks": {
+        "sample_peak": 0.3349609375,
+        "peak_dbfs": -9.5001,
+        "rms": 0.07943040659795474,
+        "rms_dbfs": -22.0003,
+        "dc_offset": [
+          -1.6450888384136088e-09,
+          6.258490146138729e-09
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08296629632506353,
+        "last_second_rms": 0.08513540968921414,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_cursor",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_cursor.wav",
+      "checks": {
+        "sample_peak": 0.281982421875,
+        "peak_dbfs": -10.9956,
+        "rms": 0.0999970592658952,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -6.556510925292969e-07,
+          -6.556510925292969e-07
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999970592658952,
+        "last_second_rms": 0.0999970592658952,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_confirm",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_confirm.wav",
+      "checks": {
+        "sample_peak": 0.3524169921875,
+        "peak_dbfs": -9.0589,
+        "rms": 0.09999703500486239,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          3.454089164733887e-06,
+          3.454089164733887e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999703500486239,
+        "last_second_rms": 0.09999703500486239,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_cancel",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_cancel.wav",
+      "checks": {
+        "sample_peak": 0.348541259765625,
+        "peak_dbfs": -9.1549,
+        "rms": 0.09999702091773502,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          1.9669532775878905e-07,
+          1.9669532775878905e-07
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999702091773502,
+        "last_second_rms": 0.09999702091773502,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_menu",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_menu.wav",
+      "checks": {
+        "sample_peak": 0.33087158203125,
+        "peak_dbfs": -9.6068,
+        "rms": 0.09999686958410771,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -8.738040924072265e-06,
+          -8.738040924072265e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999686958410771,
+        "last_second_rms": 0.09999686958410771,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_stepGrass",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_stepGrass.wav",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.07563757873178717,
+        "rms_dbfs": -22.4252,
+        "dc_offset": [
+          0.0002741396427154541,
+          0.0002741396427154541
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.07563757873178717,
+        "last_second_rms": 0.07563757873178717,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_stepStone",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_stepStone.wav",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.08234173589452592,
+        "rms_dbfs": -21.6876,
+        "dc_offset": [
+          -0.00014448165893554688,
+          -0.00014448165893554688
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.08234173589452592,
+        "last_second_rms": 0.08234173589452592,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_stepWater",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_stepWater.wav",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.06688702901645589,
+        "rms_dbfs": -23.4932,
+        "dc_offset": [
+          -2.6029348373413085e-05,
+          -2.6029348373413085e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.06688702901645589,
+        "last_second_rms": 0.06688702901645589,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_sword",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_sword.wav",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.053575269928964143,
+        "rms_dbfs": -25.4207,
+        "dc_offset": [
+          -3.575384616851807e-05,
+          -3.575384616851807e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.053575269928964143,
+        "last_second_rms": 0.053575269928964143,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_arrow",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_arrow.wav",
+      "checks": {
+        "sample_peak": 0.612091064453125,
+        "peak_dbfs": -4.2637,
+        "rms": 0.0999967872331171,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          5.3644180297851564e-08,
+          5.3644180297851564e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999967872331171,
+        "last_second_rms": 0.0999967872331171,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_fire",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_fire.wav",
+      "checks": {
+        "sample_peak": 0.654693603515625,
+        "peak_dbfs": -3.6792,
+        "rms": 0.09999702122660861,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -2.2385915120442708e-05,
+          -2.2385915120442708e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999702122660861,
+        "last_second_rms": 0.09999702122660861,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_water",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_water.wav",
+      "checks": {
+        "sample_peak": 0.399444580078125,
+        "peak_dbfs": -7.9709,
+        "rms": 0.09999693016742796,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -4.429817199707031e-06,
+          -4.429817199707031e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999693016742796,
+        "last_second_rms": 0.09999693016742796,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_wind",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_wind.wav",
+      "checks": {
+        "sample_peak": 0.5673828125,
+        "peak_dbfs": -4.9225,
+        "rms": 0.09999690203867849,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -6.644725799560547e-05,
+          -6.644725799560547e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999690203867849,
+        "last_second_rms": 0.09999690203867849,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_earth",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_earth.wav",
+      "checks": {
+        "sample_peak": 0.4075927734375,
+        "peak_dbfs": -7.7955,
+        "rms": 0.09999686698784346,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -8.869647979736328e-05,
+          -8.869647979736328e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999686698784346,
+        "last_second_rms": 0.09999686698784346,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_light",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_light.wav",
+      "checks": {
+        "sample_peak": 0.372344970703125,
+        "peak_dbfs": -8.5811,
+        "rms": 0.09999695050571601,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          1.4647841453552246e-05,
+          2.796947956085205e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999695050571601,
+        "last_second_rms": 0.09999695050571601,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_dark",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_dark.wav",
+      "checks": {
+        "sample_peak": 0.22308349609375,
+        "peak_dbfs": -13.0307,
+        "rms": 0.09999695844921182,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          6.0601667924360795e-06,
+          6.0601667924360795e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.10478223504355116,
+        "last_second_rms": 0.10219389368577755,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_heal",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_heal.wav",
+      "checks": {
+        "sample_peak": 0.3431396484375,
+        "peak_dbfs": -9.2906,
+        "rms": 0.09999689017819363,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          5.332283351732337e-07,
+          1.356705375339674e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.10651181740112109,
+        "last_second_rms": 0.0991002902630982,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_critical",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_critical.wav",
+      "checks": {
+        "sample_peak": 0.648773193359375,
+        "peak_dbfs": -3.7581,
+        "rms": 0.09999686323381671,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -0.00045843124389648436,
+          -0.00045843124389648436
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999686323381671,
+        "last_second_rms": 0.09999686323381671,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_dodge",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_dodge.wav",
+      "checks": {
+        "sample_peak": 0.630767822265625,
+        "peak_dbfs": -4.0026,
+        "rms": 0.09999703664291089,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -3.874301910400391e-08,
+          -3.874301910400391e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999703664291089,
+        "last_second_rms": 0.09999703664291089,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_down",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_down.wav",
+      "checks": {
+        "sample_peak": 0.531341552734375,
+        "peak_dbfs": -5.4925,
+        "rms": 0.099996852783849,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          0.00020323693752288818,
+          0.00020323693752288818
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.099996852783849,
+        "last_second_rms": 0.099996852783849,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_level",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_level.wav",
+      "checks": {
+        "sample_peak": 0.359527587890625,
+        "peak_dbfs": -8.8854,
+        "rms": 0.09999699671015595,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -8.488407841435185e-06,
+          -1.1605156792534722e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.1124982380736146,
+        "last_second_rms": 0.09682617894204264,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_card",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_card.wav",
+      "checks": {
+        "sample_peak": 0.3642578125,
+        "peak_dbfs": -8.7718,
+        "rms": 0.09999691144808635,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          4.491209983825683e-06,
+          4.491209983825683e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999691144808635,
+        "last_second_rms": 0.09999691144808635,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_persuadeOk",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_persuadeOk.wav",
+      "checks": {
+        "sample_peak": 0.321319580078125,
+        "peak_dbfs": -9.8613,
+        "rms": 0.0999969901948116,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          1.94390614827474e-06,
+          -1.19781494140625e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999969901948116,
+        "last_second_rms": 0.0999969901948116,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_persuadeNo",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_persuadeNo.wav",
+      "checks": {
+        "sample_peak": 0.31396484375,
+        "peak_dbfs": -10.0624,
+        "rms": 0.0999969618440343,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -1.590410868326823e-05,
+          -1.533190409342448e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.0999969618440343,
+        "last_second_rms": 0.0999969618440343,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_victory",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_victory.wav",
+      "checks": {
+        "sample_peak": 0.35235595703125,
+        "peak_dbfs": -9.0604,
+        "rms": 0.09999695618180891,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -1.967112223307292e-06,
+          -2.705256144205729e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.1153676216569025,
+        "last_second_rms": 0.0930747812875303,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_defeat",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_defeat.wav",
+      "checks": {
+        "sample_peak": 0.3857421875,
+        "peak_dbfs": -8.2741,
+        "rms": 0.09999691095295514,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -3.2050268990652902e-06,
+          -3.787449428013393e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.11546594405056217,
+        "last_second_rms": 0.09276158735148196,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_shield",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_shield.wav",
+      "checks": {
+        "sample_peak": 0.6683349609375,
+        "peak_dbfs": -3.5001,
+        "rms": 0.06155784233884098,
+        "rms_dbfs": -24.2143,
+        "dc_offset": [
+          -4.1350722312927246e-05,
+          -4.1350722312927246e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.06155784233884098,
+        "last_second_rms": 0.06155784233884098,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_revive",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_revive.wav",
+      "checks": {
+        "sample_peak": 0.410552978515625,
+        "peak_dbfs": -7.7326,
+        "rms": 0.09999691569136783,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -6.5733591715494794e-06,
+          -8.80114237467448e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.11391551857163645,
+        "last_second_rms": 0.09558023212745455,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_rain",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_rain.wav",
+      "checks": {
+        "sample_peak": 0.20892333984375,
+        "peak_dbfs": -13.6003,
+        "rms": 0.04466703983690851,
+        "rms_dbfs": -27.0003,
+        "dc_offset": [
+          -5.7220458984375e-08,
+          -5.7220458984375e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.04555632625413358,
+        "last_second_rms": 0.04290860745666838,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_snow",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_snow.wav",
+      "checks": {
+        "sample_peak": 0.21270751953125,
+        "peak_dbfs": -13.4443,
+        "rms": 0.044666970451839164,
+        "rms_dbfs": -27.0003,
+        "dc_offset": [
+          7.486343383789063e-08,
+          7.486343383789063e-08
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.04587776946629376,
+        "last_second_rms": 0.04342242240465806,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true,
+        "continuous_nonsilent_loop": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_bell",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_bell.wav",
+      "checks": {
+        "sample_peak": 0.571746826171875,
+        "peak_dbfs": -4.8559,
+        "rms": 0.09999695209175423,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          4.588535853794643e-06,
+          6.2622342790876115e-06
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.1183179893283216,
+        "last_second_rms": 0.04270211700428444,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_page",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_page.wav",
+      "checks": {
+        "sample_peak": 0.339813232421875,
+        "peak_dbfs": -9.3752,
+        "rms": 0.09999694320861724,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -1.9219517707824706e-05,
+          -1.9219517707824706e-05
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999694320861724,
+        "last_second_rms": 0.09999694320861724,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "sfx_coin",
+      "kind": "sfx",
+      "path": "assets/audio/sfx_coin.wav",
+      "checks": {
+        "sample_peak": 0.40582275390625,
+        "peak_dbfs": -7.8333,
+        "rms": 0.09999695924759054,
+        "rms_dbfs": -20.0003,
+        "dc_offset": [
+          -2.1457672119140626e-07,
+          -2.1457672119140626e-07
+        ],
+        "clipped_samples": 0,
+        "loop_endpoint_delta": 0.0,
+        "first_second_rms": 0.09999695924759054,
+        "last_second_rms": 0.09999695924759054,
+        "has_signal": true,
+        "no_clipping": true,
+        "rate_valid": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "house",
+      "kind": "model",
+      "path": "assets/models/house.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -1.05,
+          0.0,
+          -1.0375
+        ],
+        "aabb_max_godot": [
+          1.05,
+          2.527,
+          1.0375
+        ],
+        "dimensions_godot_xyz_m": [
+          2.1,
+          2.527,
+          2.075
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 2002,
+        "exported_vertices": 4220,
+        "low_poly_budget": true,
+        "materials": 13,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pine",
+      "kind": "model",
+      "path": "assets/models/pine.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.5121,
+          0.0,
+          -0.50432
+        ],
+        "aabb_max_godot": [
+          0.5121,
+          2.50424,
+          0.50432
+        ],
+        "dimensions_godot_xyz_m": [
+          1.0242,
+          2.50424,
+          1.00864
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 332,
+        "exported_vertices": 564,
+        "low_poly_budget": true,
+        "materials": 4,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "tree",
+      "kind": "model",
+      "path": "assets/models/tree.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.552037,
+          0.0,
+          -0.48851
+        ],
+        "aabb_max_godot": [
+          0.552037,
+          2.594055,
+          0.48851
+        ],
+        "dimensions_godot_xyz_m": [
+          1.104075,
+          2.594055,
+          0.977019
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 412,
+        "exported_vertices": 834,
+        "low_poly_budget": true,
+        "materials": 4,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pillar",
+      "kind": "model",
+      "path": "assets/models/pillar.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.39,
+          0.0,
+          -0.39
+        ],
+        "aabb_max_godot": [
+          0.39,
+          2.2825,
+          0.39
+        ],
+        "dimensions_godot_xyz_m": [
+          0.78,
+          2.2825,
+          0.78
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 772,
+        "exported_vertices": 1464,
+        "low_poly_budget": true,
+        "materials": 5,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "boat",
+      "kind": "model",
+      "path": "assets/models/boat.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.95792,
+          0.0,
+          -1.165718
+        ],
+        "aabb_max_godot": [
+          0.95792,
+          1.93,
+          1.165718
+        ],
+        "dimensions_godot_xyz_m": [
+          1.91584,
+          1.93,
+          2.331435
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 894,
+        "exported_vertices": 1708,
+        "low_poly_budget": true,
+        "materials": 5,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "gate",
+      "kind": "model",
+      "path": "assets/models/gate.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -1.38,
+          0.0,
+          -0.47
+        ],
+        "aabb_max_godot": [
+          1.38,
+          2.62,
+          0.47
+        ],
+        "dimensions_godot_xyz_m": [
+          2.76,
+          2.62,
+          0.94
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 820,
+        "exported_vertices": 1728,
+        "low_poly_budget": true,
+        "materials": 6,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "torch",
+      "kind": "model",
+      "path": "assets/models/torch.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.275806,
+          0.0,
+          -0.29
+        ],
+        "aabb_max_godot": [
+          0.275806,
+          1.371131,
+          0.29
+        ],
+        "dimensions_godot_xyz_m": [
+          0.551613,
+          1.371131,
+          0.58
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 244,
+        "exported_vertices": 432,
+        "low_poly_budget": true,
+        "materials": 6,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "crate",
+      "kind": "model",
+      "path": "assets/models/crate.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.4,
+          0.0,
+          -0.30375
+        ],
+        "aabb_max_godot": [
+          0.4,
+          0.718,
+          0.30375
+        ],
+        "dimensions_godot_xyz_m": [
+          0.8,
+          0.718,
+          0.6075
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 336,
+        "exported_vertices": 668,
+        "low_poly_budget": true,
+        "materials": 6,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "banner",
+      "kind": "model",
+      "path": "assets/models/banner.glb",
+      "checks": {
+        "valid_glb2": true,
+        "standalone_embedded": true,
+        "up_axis": "Y",
+        "aabb_min_godot": [
+          -0.48,
+          0.0,
+          -0.24
+        ],
+        "aabb_max_godot": [
+          0.48,
+          2.54,
+          0.24
+        ],
+        "dimensions_godot_xyz_m": [
+          0.96,
+          2.54,
+          0.48
+        ],
+        "origin_godot_xyz_m": [
+          0,
+          0,
+          0
+        ],
+        "origin_on_ground": true,
+        "centered_xz": true,
+        "triangles": 207,
+        "exported_vertices": 379,
+        "low_poly_budget": true,
+        "materials": 5,
+        "has_materials": true,
+        "normals_present": true,
+        "uvs_present": true,
+        "nonzero_dimensions": true
+      },
+      "technical_checks_passed": true
+    }
+  ]
+}

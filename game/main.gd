@@ -206,6 +206,11 @@ func portrait(char_id: String, emotion: String = "normal", pixels: int = 96) -> 
 	var path: String = "res://assets/portraits/%s-%s.png" % [char_id,emotion]
 	if ResourceLoader.exists(path):
 		t.texture = load(path)
+	elif ResourceLoader.exists("res://assets/sprites/%s.png" % char_id):
+		var atlas:=AtlasTexture.new()
+		atlas.atlas=load("res://assets/sprites/%s.png" % char_id)
+		atlas.region=Rect2(0,96,32,48)
+		t.texture=atlas
 	t.custom_minimum_size = Vector2(pixels,pixels)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -233,11 +238,11 @@ func show_title() -> void:
 	view.focus_tile(6,6)
 	audio.music("title")
 	audio.duck(false)
-	var v: VBoxContainer = panel_at(ui,Rect2(0,0,0.37,1),Vector4(42,54,-12,-54))
+	var v: VBoxContainer = panel_at(ui,Rect2(0,0,0.37,1),Vector4(42,24,-12,-24))
 	heading(v,"一部关于选择与代价的战棋史诗","灰　冠","余 烬 誓 约")
-	spacer(v,26)
+	spacer(v,8)
 	v.add_child(label("王冠空了，粮仓也空了。\n而账本上的战争，才刚刚开始。",20,MUTED))
-	spacer(v,28)
+	spacer(v,8)
 	button("启程　／　新游戏",show_new_game,v)
 	button("继续旅程",continue_game,v,not has_save())
 	button("读取存档",func() -> void: show_saves(false),v)
@@ -274,6 +279,9 @@ func continue_game() -> void:
 func open_modal(title: String, width: int = 800) -> VBoxContainer:
 	close_modal()
 	previous_focus = get_viewport().gui_get_focus_owner()
+	for control: Node in ui.find_children("*","Control",true,false):
+		control.set_meta("previous_focus_mode",control.focus_mode)
+		control.focus_mode=Control.FOCUS_NONE
 	var shade := ColorRect.new()
 	shade.color = Color(0.01,0.025,0.045,0.83)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -298,6 +306,10 @@ func close_modal() -> void:
 		modal_root.remove_child(child)
 		child.queue_free()
 	modal = null
+	for control: Node in ui.find_children("*","Control",true,false):
+		if control.has_meta("previous_focus_mode"):
+			control.focus_mode=control.get_meta("previous_focus_mode")
+			control.remove_meta("previous_focus_mode")
 	if is_instance_valid(previous_focus) and previous_focus.is_inside_tree():
 		previous_focus.grab_focus()
 
@@ -325,6 +337,15 @@ func show_world() -> void:
 	clear_ui()
 	audio.music("world")
 	audio.duck(false)
+	var map: Control=load("res://game/world_map.gd").new()
+	map.anchor_left=0.39
+	map.anchor_top=0.07
+	map.anchor_right=0.97
+	map.anchor_bottom=0.72
+	map.chapter=int(campaign.chapter)
+	map.route=str(campaign.route)
+	map.node_selected.connect(chapter_intro)
+	ui.add_child(map)
 	var v: VBoxContainer = panel_at(ui,Rect2(0,0,0.36,1))
 	heading(v,"岚汀王国 · 行军图","山河与灰烬","每一条粮道，都有人守着。")
 	spacer(v,20)
@@ -406,7 +427,12 @@ func start_battle() -> void:
 	campaign["phase"] = "world"
 	if not auto_test and not S.save_slot("auto",campaign):
 		toast("战前自动存档失败，请检查存储空间")
+	if campaign.is_empty() or int(campaign.chapter)>=5: return
 	battle = C.create_battle(campaign,int(campaign.chapter))
+	if battle.is_empty():
+		toast("当前编队无法出战，请确认主角在队且路线已选择")
+		show_camp("出战")
+		return
 	used_events = {}
 	view.set_battle(battle)
 	screen = "battle"
@@ -511,7 +537,10 @@ func refresh_battle() -> void:
 		button("调试：自动执行本行动",func() -> void: C.ai_turn(battle); after_action([]),forecast_box)
 		button("调试：本关胜利",func() -> void: battle.outcome="victory"; resolve_battle(),forecast_box)
 		button("调试：本关失败",func() -> void: battle.outcome="defeat"; resolve_battle(),forecast_box)
-	log_box.text = "\n".join(battle.log.slice(maxi(0,battle.log.size()-7)))
+	var log_lines: PackedStringArray=[]
+	for entry in battle.log.slice(maxi(0,battle.log.size()-7)):
+		log_lines.append(format_log(entry))
+	log_box.text="\n".join(log_lines)
 	var selected: Dictionary=unit_by_id(str(battle.active_id))
 	if not selected.is_empty():
 		view.select_unit(selected)
@@ -519,6 +548,29 @@ func refresh_battle() -> void:
 		view.highlight(C.reachable(battle,u) if mode=="move" and not u.moved else {})
 	else:
 		view.highlight({})
+
+func format_log(entry) -> String:
+	if not entry is Dictionary: return str(entry)
+	var a: Dictionary=unit_by_id(str(entry.get("actor","")))
+	var t: Dictionary=unit_by_id(str(entry.get("target","")))
+	var actor: String=str(a.get("name","战场"))
+	var target: String=str(t.get("name",""))
+	var amount: int=int(entry.get("amount",0))
+	match str(entry.get("type","")):
+		"move": return actor+"移动到新的位置。"
+		"attack": return actor+"向"+target+"发动攻击。"
+		"cast": return actor+"施展技能。"
+		"hit": return (target+"闪避了攻击。") if amount==0 else "%s受到%d点伤害。" % [target,amount]
+		"heal": return "%s恢复%d点生命。" % [target,amount]
+		"down": return target+"倒地，救援计时开始。"
+		"card": return actor+"拾取了增益卡片。"
+		"recruit": return target+ ("接受了说服，加入我方。" if amount>0 else "拒绝了说服。")
+		"level": return "%s升至%d级。" % [actor,amount]
+		"phase": return "祁衡扯下了灰冠，进入暗之阶段。"
+		"retreat": return target+"撤离了战场。"
+		"death": return target+"永久阵亡。"
+		"chest": return actor+"打开了物资箱。"
+	return actor+"完成行动。"
 
 func element_name(id: String) -> String:
 	return {"wind":"风","fire":"火","earth":"地","water":"水","light":"光","dark":"暗"}.get(id,id)
@@ -544,6 +596,7 @@ func select_skill(id: String) -> void:
 	mode = "action"
 	target_id = ""
 	refresh_battle()
+	view.highlight(C.action_range(battle,active(),id))
 
 func on_hover(x: int,z: int) -> void:
 	hovered = Vector2i(x,z)
@@ -560,7 +613,6 @@ func on_tile(x: int,z: int) -> void:
 	if mode=="move":
 		var result: Dictionary = C.move_unit(battle,u,x,z)
 		if result.ok:
-			audio.sfx("stepStone")
 			after_action(result.events)
 		else:
 			toast(str(result.reason))
@@ -600,14 +652,43 @@ func execute_target() -> void:
 	if not result.ok:
 		toast(str(result.reason))
 		return
-	audio.sfx("sword" if chosen_skill=="attack" else ("persuadeOk" if chosen_skill=="persuade" else "light"))
 	after_action(result.events)
 
+func play_event_sounds(events: Array) -> void:
+	for event: Dictionary in events:
+		var kind: String=str(event.get("type",""))
+		var sound: String=""
+		match kind:
+			"move":
+				var actor: Dictionary=unit_by_id(str(event.get("actor","")))
+				if not actor.is_empty():
+					var terrain: String=str(C.tile(battle,int(actor.x),int(actor.z)).type)
+					sound="stepWater" if terrain in ["shallow","swamp"] else ("stepGrass" if terrain in ["grass","forest","snow"] else "stepStone")
+			"attack":
+				var actor: Dictionary=unit_by_id(str(event.get("actor","")))
+				sound="arrow" if not actor.is_empty() and str(actor.class_id) in ["archer","star"] else "sword"
+			"cast": sound=str(event.get("element","light"))
+			"hit":
+				if int(event.get("amount",0))==0: sound="dodge"
+			"heal": sound="heal"
+			"down": sound="down"
+			"card": sound="card"
+			"recruit": sound="persuadeOk" if int(event.get("amount",0))>0 else "persuadeNo"
+			"level": sound="level"
+			"critical": sound="critical"
+			"dodge": sound="dodge"
+			"revive": sound="revive"
+			"shield": sound="shield"
+			"phase": sound="bell"
+			"persuade_fail": sound="persuadeNo"
+		if not sound.is_empty(): audio.sfx(sound)
+
 func after_action(events: Array) -> void:
+	play_event_sounds(events)
 	view.effect(events)
 	action_lock = 0.35 / float(settings.animation_speed)
 	for event: Dictionary in events:
-		if event.get("type","")=="recruit":
+		if event.get("type","")=="recruit" and int(event.get("amount",0))>0:
 			campaign.flags["recruited"] = true
 			used_events["event3"] = true
 			play_scenes(["event3"],func() -> void: screen="battle"; show_battle_ui())
@@ -616,10 +697,22 @@ func after_action(events: Array) -> void:
 			used_events["event5"] = true
 			play_scenes(["event5"],func() -> void: screen="battle"; show_battle_ui())
 			return
+	if trigger_battle_event(): return
 	if not str(C.outcome(battle)).is_empty():
 		resolve_battle()
 		return
 	refresh_battle()
+
+func trigger_battle_event() -> bool:
+	var index: int=int(battle.get("level_index",0))
+	if index not in [0,1,3]: return false
+	var base: String="event%d" % (index+1)
+	var key: String=base+str(campaign.route) if index==3 else base
+	if bool(battle.flags.get(base,false)) and not used_events.has(key):
+		used_events[key]=true
+		play_scenes([key],func() -> void: screen="battle"; show_battle_ui())
+		return true
+	return false
 
 func show_skills() -> void:
 	var v: VBoxContainer = open_modal("职业技能",670)
@@ -663,7 +756,10 @@ func show_rewind() -> void:
 		button("回到 %d 次己方行动之前" % (i+1),func() -> void:
 			var result = C.rewind(battle,i+1)
 			campaign.flags["recruited"]=bool(battle.flags.get("recruited_ruan",campaign.flags.get("recruited",false))) if int(battle.level_index)!=2 else bool(battle.flags.get("recruited_ruan",false))
-			used_events=battle.flags.duplicate(true)
+			used_events={}
+			for event_key: String in battle.flags:
+				if event_key.begins_with("event") and battle.flags[event_key]:
+					used_events[event_key+str(campaign.route) if event_key=="event4" else event_key]=true
 			close_modal()
 			view.sync(battle)
 			mode="move"
@@ -972,8 +1068,11 @@ func load_campaign(saved: Dictionary) -> void:
 	if saved.is_empty():
 		toast("存档不存在或已损坏")
 		return
+	var restored: bool=S.used_backup
+	var load_notice: String=S.last_error
 	campaign=saved
 	close_modal()
+	if restored: toast("主档损坏，已读取备份。"+load_notice,6.0)
 	if int(campaign.chapter)>=5:
 		show_ending()
 		return
@@ -1072,9 +1171,7 @@ func show_settings() -> void:
 		for difficulty: String in ["easy","normal","hard"]:
 			var rank: Dictionary={"easy":0,"normal":1,"hard":2}
 			button({"easy":"简单","normal":"普通","hard":"困难"}[difficulty],func() -> void:
-				campaign.difficulty=difficulty
-				if screen=="battle": battle.difficulty=difficulty
-				toast("难度已降低；下次战役应用敌军属性")
+				report_result(C.lower_difficulty(campaign,battle if screen=="battle" else {},difficulty))
 				show_settings(),rr,int(rank[difficulty])>=int(rank[campaign.difficulty]))
 	button("完成",close_modal,v)
 	focus_first(modal)
@@ -1170,13 +1267,7 @@ func _process(delta: float) -> void:
 	if not str(C.outcome(battle)).is_empty(): resolve_battle(); return
 	var u: Dictionary=active()
 	if u.is_empty(): return
-	var index: int=int(battle.level_index)
-	var key: String="event%d" % (index+1)
-	if index==3: key+=str(campaign.route)
-	if index in [0,1,3] and int(battle.player_turns)>=3 and not used_events.has(key):
-		used_events[key]=true
-		play_scenes([key],func() -> void: screen="battle"; show_battle_ui())
-		return
+	if trigger_battle_event(): return
 	if u.team!="player":
 		ai_wait-=delta*float(settings.animation_speed)
 		if ai_wait<=0:
@@ -1247,6 +1338,10 @@ func run_visual_test() -> void:
 	await get_tree().create_timer(0.3).timeout
 	await capture("res://tests/screenshots/settings.png")
 	close_modal()
+	set_process(false)
+	show_world()
+	await get_tree().create_timer(0.3).timeout
+	await capture("res://tests/screenshots/world.png")
 	play_scenes(["pre5"],show_world)
 	shown_chars=2000
 	dialogue_text.visible_characters=-1

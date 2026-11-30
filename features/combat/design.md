@@ -1,6 +1,6 @@
 # 立体战斗
 
-**Status:** designed
+**Status:** implemented
 
 ## 地图、移动和射线
 

@@ -1,0 +1,16 @@
+{
+  "scenes": 24,
+  "lines": 134,
+  "route_hanzi": {
+    "order_recruited": 12151,
+    "order_without_recruit": 11022,
+    "chaos_recruited": 12240,
+    "chaos_without_recruit": 11103
+  },
+  "minutes_at_300_hanzi_per_minute": {
+    "order_recruited": 40.5,
+    "order_without_recruit": 36.7,
+    "chaos_recruited": 40.8,
+    "chaos_without_recruit": 37.0
+  }
+}

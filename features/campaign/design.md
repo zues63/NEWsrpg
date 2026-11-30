@@ -1,6 +1,6 @@
 # 战役、人物与演出
 
-**Status:** designed
+**Status:** implemented
 
 ## 人物
 

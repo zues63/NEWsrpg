@@ -1,6 +1,6 @@
 # 成长与营地
 
-**Status:** designed
+**Status:** implemented
 
 ## 八职业
 
