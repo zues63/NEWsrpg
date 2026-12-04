@@ -66,9 +66,10 @@ func run() -> void:
 	app.on_tile(int(opponent.x),int(opponent.z))
 	check(app.target_id==opponent.id,"action tile selection opens prediction")
 	app.action_lock=0
-	app.show_facing()
-	check(is_instance_valid(app.modal),"facing opens")
-	check(click_text("北",app.modal),"facing ends turn")
+	app.facing_target=Vector2i(int(u.x)+1,int(u.z))
+	check(app.end_facing(u)==1,"default faces last target")
+	check(click_text("结束行动",app.ui),"end action button wired")
+	check(not is_instance_valid(app.modal) and int(u.facing)==1,"one click commits automatic facing")
 	check(Core.active_unit(b).id!=u.id,"WT advances")
 	app.show_settings()
 	check(is_instance_valid(app.modal),"settings opens")

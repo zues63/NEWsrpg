@@ -59,6 +59,8 @@ func run() -> void:
 				var result: Dictionary=Core.ai_turn(app.battle)
 				expect(result.ok,"legal action")
 				app.after_action(result.events)
+				# This runner advances rules directly rather than waiting for the action camera.
+				app.start_pending_phase_scene()
 				drain()
 				if app.screen=="battle" and not Core.outcome(app.battle).is_empty(): app.resolve_battle()
 				actions+=1

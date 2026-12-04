@@ -3,6 +3,7 @@ extends Node3D
 
 signal tile_clicked(x: int, z: int)
 signal tile_hovered(x: int, z: int)
+signal event_played(event: Dictionary)
 
 const HEIGHT_STEP: float = 0.38
 const FLOOR_BOTTOM: float = -0.6
@@ -15,6 +16,17 @@ const TERRAIN_COLORS: Dictionary = {
 const TEAM_COLORS: Dictionary = {"player": Color("67c6c0"), "enemy": Color("ec785e"), "neutral": Color("e8ca82")}
 const ELEMENT_COLORS: Dictionary = {"fire": Color("ff874b"), "water": Color("63c9e0"), "wind": Color("9ee1a1"), "earth": Color("ddba70"), "light": Color("fff0bd"), "dark": Color("b49cfa")}
 const STATES: Dictionary = {"idle": 0, "walk": 4, "attack": 8, "cast": 12, "hit": 16, "down": 20}
+const ATTACK_BEAT: float = 0.24
+const WALK_SPEED: float = 4.5
+const WALK_ACCEL: float = 28.0
+const REACTION_TIME: float = 0.20
+const ACTOR_HALF_HEIGHT: float = 24.0 * 0.027
+const NUMBER_STYLES: Dictionary = {
+	"hit": [42, Color("fff1d3"), 0.92, 0.48, 0.72],
+	"critical": [58, Color("fff4a0"), 1.20, 0.82, 0.46],
+	"heal": [46, Color("9ff5bb"), 1.10, 0.75, 1.35],
+	"lethal": [64, Color("ff9a70"), 1.30, 0.98, 0.60],
+}
 const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang": "archer", "wen": "cleric", "chi": "mage", "ruan": "rogue", "su": "knight", "ye": "archer", "pei": "knight", "qi": "oath"}
 
 var camera: Camera3D
@@ -57,6 +69,8 @@ var _yaw_target: float = PI * 0.25
 var _zoom: float = 16.5
 var _zoom_target: float = 16.5
 var _clock: float = 0.0
+var _action_until: float = 0.0
+var _hitstop: float = 0.0
 var _speed: float = 1.0
 var _settings: Dictionary = {"bloom": true, "dof": true, "particles": true, "brightness": 1.0}
 var _font: Font
@@ -65,6 +79,13 @@ var _cinematic_until: float = 0.0
 var _cinematic_active: bool = false
 var _last_speaker: String = ""
 var _shake: float = 0.0
+var _shake_direction: Vector3 = Vector3.ZERO
+var _camera_clock: float = 0.0
+var _action_camera_until: float = 0.0
+var _action_camera_focus: Vector3
+var _action_camera_strength: float = 0.0
+var _impact_flashes: Dictionary = {}
+var _facing_preview: int = -1
 
 func _ready() -> void:
 	_ensure_ready()
@@ -173,6 +194,13 @@ func set_battle(b: Dictionary) -> void:
 	_particles.clear()
 	_effects.clear()
 	_pending_events.clear()
+	_action_until = _clock
+	_hitstop = 0.0
+	_shake = 0.0
+	_shake_direction = Vector3.ZERO
+	_action_camera_until = 0.0
+	_impact_flashes.clear()
+	_facing_preview = -1
 	_cinematic_active = false
 	_last_speaker = ""
 	_cinematic_until = 0.0
@@ -282,11 +310,16 @@ func highlight(cells: Dictionary) -> void:
 
 func select_unit(u: Dictionary) -> void:
 	_ensure_ready()
+	if _selected_id != str(u.get("id", "")):
+		_facing_preview = -1
 	_selected_id = str(u.get("id", ""))
 	_selection.visible = not u.is_empty() and not bool(u.get("removed", false))
 	if _selection.visible:
 		_selection.position = _unit_position(u) + Vector3(0, 0.04, 0)
 		focus_tile(int(u.get("x", 0)), int(u.get("z", 0)))
+
+func preview_facing(facing: int) -> void:
+	_facing_preview = facing
 
 func trajectory(a: Dictionary, t: Dictionary, valid: bool) -> void:
 	_ensure_ready()
@@ -304,15 +337,68 @@ func trajectory(a: Dictionary, t: Dictionary, valid: bool) -> void:
 		var dot: MeshInstance3D = _sphere(_trajectory_root, 0.035, mat)
 		dot.position = position_on_arc
 
-func effect(events: Array) -> void:
+func effect(events: Array) -> float:
 	_ensure_ready()
-	var delay: float = 0.0
-	for raw: Variant in events:
-		if raw is Dictionary:
-			if str(raw.get("type", "")) == "move":
-				_queue_movement(raw)
-			_pending_events.append({"at": _clock + delay, "event": raw.duplicate(true)})
-			delay += 0.14
+	var at: float = maxf(_clock, _action_until)
+	var caster: String = ""
+	var area_targets: Dictionary = {}
+	for i: int in range(events.size()):
+		var event: Dictionary = events[i].duplicate(true)
+		var kind: String = str(event.get("type", ""))
+		# The rules emit critical immediately before the damage and down after it.
+		if kind == "critical":
+			continue
+		if kind == "hit" and int(event.get("amount", 0)) > 0:
+			event["critical"] = i > 0 and _matches_impact(events[i - 1], event, "critical")
+			event["lethal"] = i + 1 < events.size() and _matches_impact(events[i + 1], event, "down")
+		elif kind == "down":
+			event["paired_hit"] = i > 0 and _matches_impact(events[i - 1], event, "hit")
+		if kind == "down" and _units.has(event.get("target", "")):
+			_units[event["target"]]["awaiting_down"] = true
+		if kind == "cast" and int(event.get("amount", 0)) == 0:
+			caster = str(event.get("actor", ""))
+		elif kind in ["hit", "heal", "cast"] and not caster.is_empty() and event.get("actor", "") == caster:
+			area_targets[event.get("target", "")] = true
+		if kind == "move":
+			if event.has("path"):
+				event["travel_time"] = _queue_movement(event)
+			elif _units.has(event.get("target", "")):
+				_units[event["target"]]["hold_position"] = true
+		if kind in ["attack", "cast"] and int(event.get("amount", 0)) == 0:
+			var windup: Dictionary = event.duplicate()
+			windup["type"] = "windup"
+			windup["pose"] = kind
+			windup["duration"] = 0.09 if kind == "attack" else 0.11
+			_pending_events.append({"at": at, "event": windup})
+			at += float(windup["duration"])
+		_pending_events.append({"at": at, "event": event})
+		at += _event_beat(event)
+	_action_until = at + (0.14 if area_targets.size() > 1 else 0.0)
+	return action_time_left()
+
+func _matches_impact(marker: Dictionary, hit: Dictionary, kind: String) -> bool:
+	return marker.get("type", "") == kind and marker.get("actor") == hit.get("actor") and marker.get("target") == hit.get("target")
+
+func _event_beat(event: Dictionary) -> float:
+	match str(event.get("type", "")):
+		"move":
+			return float(event.get("travel_time", 0.27))
+		"attack":
+			return ATTACK_BEAT
+		"cast":
+			return 0.25 if int(event.get("amount", 0)) == 0 else 0.10
+		"hit":
+			if bool(event.get("lethal", false)) or bool(event.get("critical", false)):
+				return 0.16
+			return 0.12 if int(event.get("amount", 0)) > 0 else 0.10
+		"down":
+			return 0.22
+		"phase":
+			return 0.24
+	return 0.12
+
+func action_time_left() -> float:
+	return maxf(0.0, _action_until - _clock) / _speed + _hitstop
 
 func rotate_camera(dir: int) -> void:
 	_yaw_target += float(dir) * PI * 0.5
@@ -342,6 +428,7 @@ func cinematic(char_id: String, emotion: String, index: int) -> void:
 	if char_id.is_empty() or _battle.is_empty():
 		return
 	_cinematic_active = true
+	_action_camera_until = 0.0
 	_cinematic_until = _clock + 3600.0
 	var speaker_id: String = ""
 	for raw_id: Variant in _units:
@@ -442,10 +529,27 @@ func end_cinematic() -> void:
 func _process(delta: float) -> void:
 	if not _ready_done:
 		return
-	var dt: float = minf(delta, 0.1)
+	_update_camera(minf(delta, 0.1))
+	for sprite: Sprite3D in _impact_flashes.keys():
+		if not is_instance_valid(sprite):
+			_impact_flashes.erase(sprite)
+		elif _camera_clock >= float(_impact_flashes[sprite]):
+			sprite.material_override = null
+			_impact_flashes.erase(sprite)
+	if not _battle.is_empty():
+		_update_hover()
+	var stopped: float = minf(delta, _hitstop)
+	_hitstop -= stopped
+	var dt: float = minf(delta - stopped, 0.1)
+	if dt <= 0.0:
+		return
+	_play_due_events()
+	if _hitstop > 0.0:
+		return
+	if not _pending_events.is_empty():
+		dt = minf(dt, (float(_pending_events[0]["at"]) - _clock) / _speed)
 	_clock += dt * _speed
 	_water_material.set_shader_parameter("water_time", _clock)
-	_update_camera(dt)
 	_process_units(dt)
 	_process_effects(dt)
 	for card: Dictionary in _floating_cards:
@@ -458,63 +562,147 @@ func _process(delta: float) -> void:
 		light.light_energy = 1.4 + sin(_clock * 9.1 + phase) * 0.12 + sin(_clock * 14.7 + phase) * 0.07
 	_selection.rotation.y = _clock * 0.35
 	_selection.scale = Vector3.ONE * (1.0 + sin(_clock * 3.0) * 0.035)
-	while not _pending_events.is_empty() and float(_pending_events[0]["at"]) <= _clock:
+	_play_due_events()
+
+func _play_due_events() -> void:
+	while not _pending_events.is_empty() and float(_pending_events[0]["at"]) <= _clock + 0.000001:
 		var queued: Dictionary = _pending_events.pop_front()
 		_play_event(queued["event"])
-	if not _battle.is_empty():
-		_update_hover()
+		if queued["event"].type != "windup":
+			event_played.emit(queued["event"])
+		if _hitstop > 0.0:
+			break
 
 func _update_camera(dt: float) -> void:
-	var blend: float = 1.0 - exp(-dt * 7.0)
-	_focus = _focus.lerp(_focus_target, blend)
+	_camera_clock += dt
+	var remaining: float = _action_camera_until - _camera_clock
+	var emphasis: float = smoothstep(0.0, 0.15, remaining) * _action_camera_strength
+	var blend: float = 1.0 - exp(-dt * (10.0 if remaining > 0.0 else 7.0))
+	_focus = _focus.lerp(_focus_target.lerp(_action_camera_focus, emphasis), blend)
 	_yaw = lerpf(_yaw, _yaw_target, blend)
-	_zoom = lerpf(_zoom, _zoom_target, blend)
+	_zoom = lerpf(_zoom, maxf(6.5, _zoom_target * (1.0 - emphasis * 0.22)), blend)
 	camera.size = _zoom
 	var distance: float = 24.0
 	var offset: Vector3 = Vector3(sin(_yaw) * distance, distance, cos(_yaw) * distance)
-	var jitter: Vector3 = Vector3(sin(_clock * 71.0), cos(_clock * 57.0), 0.0) * _shake
+	var jitter: Vector3 = (Vector3(sin(_camera_clock * 71.0), cos(_camera_clock * 57.0), 0.0) * 0.38 + _shake_direction) * _shake
 	camera.position = _focus + offset + jitter
 	camera.look_at(_focus + jitter, Vector3.UP)
-	_shake = move_toward(_shake, 0.0, dt * 0.65)
+	_shake = move_toward(_shake, 0.0, dt * 1.25)
 
 func _process_units(dt: float) -> void:
+	var step: float = dt * _speed
 	for raw: Variant in _units.values():
 		var entry: Dictionary = raw
 		var node: Node3D = entry["node"]
-		var target: Vector3 = entry.get("stage_target", entry["target"])
-		var waypoints: Array = entry.get("waypoints", [])
-		if not waypoints.is_empty():
-			target = waypoints[0]
-			if node.position.distance_to(target) < 0.025:
-				waypoints.pop_front()
-				target = waypoints[0] if not waypoints.is_empty() else entry.get("stage_target", entry["target"])
-		var direction: Vector3 = target - node.position
-		var walking: bool = direction.length() > 0.025
-		if walking:
-			node.position = node.position.move_toward(target, dt * 4.5 * _speed)
-			entry["walk_facing"] = _direction_facing(direction)
-		else:
-			node.position = target
+		var walking: bool = _step_unit(entry, node, step)
 		var data: Dictionary = entry["data"]
 		var state: String = str(entry.get("state", "idle"))
-		if float(entry.get("anim_until", 0.0)) <= _clock or walking:
+		var acting: bool = float(entry.get("anim_until", 0.0)) > _clock and not walking
+		if not acting:
 			state = "walk" if walking else "idle"
-		if int(data.get("hp", 1)) <= 0:
+		var down: bool = int(data.get("hp", 1)) <= 0 and not bool(entry.get("awaiting_down", false))
+		if down:
 			state = "down"
-		var facing: int = int(entry.get("walk_facing", 2)) if walking else int(entry.get("stage_facing", data.get("facing", 2)))
-		var row: int = posmod(facing - int(round((_yaw - PI * 0.25) / (PI * 0.5))), 4)
-		var sprite: Sprite3D = entry["sprite"]
+		var facing: int = int(entry.get("stage_facing", data.get("facing", 2)))
+		if _facing_preview >= 0 and str(data.get("id", "")) == _selected_id:
+			facing = _facing_preview
+		if walking:
+			facing = int(entry.get("walk_facing", facing))
+		elif acting and state in ["attack", "cast"]:
+			facing = int(entry.get("action_facing", facing))
+		var angle: float = rotate_toward(float(entry["facing_angle"]), facing * PI * 0.5, step * 21.0)
+		entry["facing_angle"] = angle
 		var frame_index: int = int(floor(_clock * (9.0 if state == "walk" else 6.0))) % 4
-		sprite.frame = row * 24 + int(STATES.get(state, 0)) + frame_index
-		var fallback: Node3D = entry["fallback"]
-		fallback.rotation.y = float(facing) * -PI * 0.5
-		fallback.position.y = absf(sin(_clock * 9.0)) * 0.04 if walking else 0.0
+		if acting and state in ["attack", "cast"] and entry.has("windup_end"):
+			var since_release: float = _clock - float(entry["windup_end"])
+			frame_index = mini(1 + floori(since_release * 9.0), 3) if since_release >= 0.0 else 0
+		_set_actor_frame(entry, state, roundi(angle / (PI * 0.5)), frame_index)
+		_apply_actor_pose(entry, walking)
 		var health: Node3D = entry["health"]
 		health.rotation = camera.rotation
 		var tag: Label3D = entry["tag"]
-		tag.visible = int(data.get("hp", 1)) <= 0
+		tag.visible = down
 		if str(data.get("id", "")) == _selected_id:
 			_selection.position = node.position + Vector3.UP * 0.04
+
+func _step_unit(entry: Dictionary, node: Node3D, dt: float) -> bool:
+	if bool(entry.get("hold_position", false)):
+		return false
+	var destination: Vector3 = entry.get("stage_target", entry["target"])
+	var waypoints: Array = entry.get("waypoints", [])
+	while not waypoints.is_empty() and node.position.distance_squared_to(waypoints[0]) < 0.000001:
+		waypoints.pop_front()
+	var target: Vector3 = destination if waypoints.is_empty() else waypoints[0]
+	var remaining: float = node.position.distance_to(target)
+	if remaining < 0.001:
+		node.position = target
+		entry["walk_speed"] = 0.0
+		return false
+	if not waypoints.is_empty():
+		var last: Vector3 = waypoints[0]
+		for i: int in range(1, waypoints.size()):
+			var next: Vector3 = waypoints[i]
+			remaining += last.distance_to(next)
+			last = next
+		remaining += last.distance_to(destination)
+	var speed: float = minf(WALK_SPEED, float(entry.get("walk_speed", 0.0)) + WALK_ACCEL * dt)
+	speed = minf(speed, maxf(0.65, sqrt(2.0 * WALK_ACCEL * remaining)))
+	entry["walk_speed"] = speed
+	var travel: float = speed * dt
+	while travel > 0.0:
+		var segment: Vector3 = target - node.position
+		if segment.length_squared() > 0.000001:
+			entry["walk_facing"] = _direction_facing(segment)
+		node.position = node.position.move_toward(target, travel)
+		travel -= segment.length()
+		if travel < 0.0 or waypoints.is_empty():
+			break
+		waypoints.pop_front()
+		target = destination if waypoints.is_empty() else waypoints[0]
+	if node.position.is_equal_approx(destination) and (waypoints.is_empty() or waypoints.size() == 1):
+		entry["land_at"] = _clock
+		entry["walk_speed"] = 0.0
+	return true
+
+func _set_actor_frame(entry: Dictionary, state: String, facing: int, frame: int) -> void:
+	var row: int = posmod(facing - int(round((_yaw - PI * 0.25) / (PI * 0.5))), 4)
+	var sprite: Sprite3D = entry["sprite"]
+	sprite.frame = row * 24 + int(STATES.get(state, 0)) + frame
+
+func _apply_actor_pose(entry: Dictionary, walking: bool = false) -> void:
+	var progress: float = clampf((_clock - float(entry.get("reaction_at", -1.0))) / REACTION_TIME, 0.0, 1.0)
+	var dodge: bool = bool(entry.get("dodging", false))
+	var intensity: float = 1.0 - progress
+	var rebound: float = cos(progress * TAU) * intensity * intensity
+	var sprite: Sprite3D = entry["sprite"]
+	var tint := Color("a8a8a8") if dodge else Color("ff7777")
+	sprite.modulate = Color.WHITE.lerp(tint, maxf(0.0, 1.0 - progress * 4.0))
+	sprite.scale = Vector3.ONE if dodge else Vector3(1.0 + rebound * 0.12, 1.0 - rebound * 0.13, 1.0)
+	var angle: float = float(entry["facing_angle"])
+	sprite.scale.x *= 1.0 - absf(sin(angle * 2.0)) * 0.14
+	var land: float = clampf((_clock - float(entry.get("land_at", -1.0))) / 0.14, 0.0, 1.0)
+	var offset := Vector3.DOWN * sin(land * PI) * 0.065
+	if dodge and intensity > 0.0:
+		var sidestep: Vector3 = entry["dodge_offset"]
+		offset += sidestep * intensity
+	if entry.has("windup_end"):
+		var end: float = float(entry["windup_end"])
+		var direction: Vector3 = entry["action_direction"]
+		if _clock < end:
+			var pull: float = smoothstep(float(entry["windup_start"]), end, _clock)
+			offset -= direction * pull * 0.15
+			sprite.scale.y *= 1.0 - pull * 0.06
+		else:
+			var release: float = clampf((_clock - end) / 0.16, 0.0, 1.0)
+			offset += direction * lerpf(-0.15, float(entry["lunge"]), smoothstep(0.0, 0.35, release)) * (1.0 - release)
+			if release >= 1.0:
+				entry.erase("windup_end")
+	sprite.position = offset
+	var fallback: Node3D = entry["fallback"]
+	fallback.rotation.y = -angle
+	fallback.position = offset + Vector3.UP * (absf(sin(_clock * 9.0)) * 0.04 if walking else 0.0)
+	if progress >= 1.0:
+		entry.erase("reaction_at")
 
 func _make_unit(u: Dictionary) -> Dictionary:
 	var node: Node3D = Node3D.new()
@@ -563,7 +751,7 @@ func _make_unit(u: Dictionary) -> Dictionary:
 	if _font != null:
 		tag.font = _font
 	node.add_child(tag)
-	return {"node": node, "sprite": sprite, "fallback": fallback, "health": health, "fill": fill, "ring": ring, "tag": tag, "data": u.duplicate(true), "target": node.position, "state": "idle", "anim_until": 0.0, "texture_path": ""}
+	return {"node": node, "sprite": sprite, "fallback": fallback, "health": health, "fill": fill, "ring": ring, "tag": tag, "data": u.duplicate(true), "target": node.position, "state": "idle", "anim_until": 0.0, "texture_path": "", "facing_angle": int(u.get("facing", 2)) * PI * 0.5}
 
 func _refresh_unit(entry: Dictionary, u: Dictionary) -> void:
 	var sprite: Sprite3D = entry["sprite"]
@@ -581,11 +769,8 @@ func _refresh_unit(entry: Dictionary, u: Dictionary) -> void:
 	sprite.visible = tex != null
 	var fallback: Node3D = entry["fallback"]
 	fallback.visible = tex == null
-	var base: Dictionary = u.get("base", {})
-	var allocated: Dictionary = u.get("allocated", {})
-	var growth: Dictionary = u.get("growth", {})
-	var max_hp: float = float(u.get("max_hp", 70 + (int(base.get("vit", 10)) + int(growth.get("vit", 0)) + int(allocated.get("vit", 0))) * 5 + int(u.get("level", 1)) * 5))
-	max_hp = maxf(max_hp, float(u.get("hp", 1)))
+	var max_hp: float = float(u.get("max_hp", Core.stats(u).hp))
+	entry["max_hp"] = max_hp
 	var ratio: float = clampf(float(u.get("hp", 1)) / maxf(1.0, max_hp), 0.001, 1.0)
 	var fill: MeshInstance3D = entry["fill"]
 	fill.scale.x = ratio
@@ -883,80 +1068,206 @@ func _diamond(parent: Node3D, color: Color) -> MeshInstance3D:
 	return _mesh(parent, mesh, _material("card_" + color.to_html(), color, true, 1.2))
 
 
-func _queue_movement(event: Dictionary) -> void:
+func _queue_movement(event: Dictionary) -> float:
 	var id: String = str(event.get("actor", ""))
 	if not _units.has(id):
-		return
+		return 0.0
 	var entry: Dictionary = _units[id]
+	var node: Node3D = entry["node"]
+	var cursor: Vector3 = node.position
 	var path: Array = event.get("path", [])
 	var waypoints: Array[Vector3] = []
+	var distance: float = 0.0
 	for raw: Variant in path:
 		if raw is Dictionary:
-			waypoints.append(_unit_position(raw))
+			var finish: Vector3 = _unit_position(raw)
+			waypoints.append(finish)
+			distance += cursor.distance_to(finish)
+			cursor = finish
 	entry["waypoints"] = waypoints
+	return distance / WALK_SPEED + WALK_SPEED / WALK_ACCEL + 0.06
+
+func _begin_windup(event: Dictionary, actor: Dictionary, target: Dictionary) -> void:
+	if actor.is_empty():
+		return
+	var from: Vector3 = actor["node"].position
+	var to: Vector3 = target["node"].position if not target.is_empty() else from
+	var direction := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+	if direction.is_zero_approx():
+		var forward: Vector2i = Core.DIRS[int(actor["data"].get("facing", 2))]
+		direction = Vector3(forward.x, 0.0, forward.y)
+	var pose: String = event["pose"]
+	actor["action_facing"] = _direction_facing(direction)
+	actor["action_direction"] = direction
+	actor["windup_start"] = _clock
+	actor["windup_end"] = _clock + float(event["duration"])
+	actor["lunge"] = 0.20 if pose == "attack" and int(Core.stats(actor["data"]).range) == 1 else 0.06
+	actor["state"] = pose
+	actor["anim_until"] = actor["windup_end"]
 
 func _play_event(event: Dictionary) -> void:
 	var kind: String = str(event.get("type", "hit"))
 	var actor_id: String = str(event.get("actor", ""))
 	var target_id: String = str(event.get("target", actor_id))
 	var entry: Dictionary = _units.get(actor_id, {})
-	var target: Dictionary = _units.get(target_id, entry)
+	var target: Dictionary = _units.get(target_id, {})
 	var color: Color = ELEMENT_COLORS.get(str(event.get("element", "")), Color("ffe2a1"))
-	if not entry.is_empty() and (kind == "attack" or kind == "cast"):
+	var amount: int = int(event.get("amount", 0))
+	if kind == "windup":
+		_begin_windup(event, entry, target)
+		return
+	if not entry.is_empty() and (kind == "attack" or (kind == "cast" and amount == 0)):
 		entry["state"] = kind
-		entry["anim_until"] = _clock + 0.65
+		entry["anim_until"] = _clock + 0.36
 	if target.is_empty():
 		return
-	var pos: Vector3 = target["target"]
+	var pos: Vector3 = target["node"].position
 	if kind == "move":
+		if not event.has("path"):
+			target.erase("hold_position")
 		return
 	if kind == "hit":
-		target["state"] = "hit"
-		target["anim_until"] = _clock + 0.45
-		_shake = 0.075
+		_play_impact(event, entry, target)
+		if amount == 0:
+			color = Color("bec1c6")
+		elif bool(event.get("critical", false)):
+			color = Color("ffd076")
+		if bool(event.get("lethal", false)):
+			color = Color("ff9a70")
+			_spawn_fragments(pos, _shake_direction)
 	if kind == "heal" or kind == "recruit":
 		color = Color("a4edba")
 	if kind == "down":
+		target.erase("awaiting_down")
 		color = Color("d4878b")
 	var ring: MeshInstance3D = _ring(_fx_root, 0.2, color, 0.04)
 	ring.position = pos + Vector3.UP * 0.09
 	_effects.append({"node": ring, "age": 0.0, "life": 0.7, "mode": "ring"})
-	if kind == "attack" and not entry.is_empty():
-		var start: Vector3 = entry["target"] + Vector3.UP * 0.8
+	if kind == "attack" and not entry.is_empty() and Core.stats(entry["data"]).range > 1:
+		var start: Vector3 = entry["sprite"].global_position + Vector3.UP * (ACTOR_HALF_HEIGHT + 0.18)
 		var projectile: MeshInstance3D = _sphere(_fx_root, 0.055, _material("projectile_" + color.to_html(), color, true, 2.0))
 		projectile.position = start
-		_effects.append({"node": projectile, "age": 0.0, "life": 0.35, "mode": "projectile", "from": start, "to": pos + Vector3.UP * 0.6})
+		_effects.append({"node": projectile, "age": 0.0, "life": ATTACK_BEAT, "mode": "projectile", "from": start, "to": pos + Vector3.UP * 0.6})
 	elif kind == "cast" or kind == "phase":
 		for i: int in range(8):
 			var orb: MeshInstance3D = _sphere(_fx_root, 0.04, _material("spell_" + color.to_html(), color, true, 2.5))
 			orb.position = pos + Vector3(sin(i * TAU / 8.0) * 0.45, 0.1, cos(i * TAU / 8.0) * 0.45)
 			_effects.append({"node": orb, "age": 0.0, "life": 0.9, "mode": "rise"})
-	var amount: int = int(event.get("amount", 0))
 	var text: String = str(amount) if amount != 0 else ""
-	if kind == "heal":
+	if kind == "hit" and amount == 0:
+		text = "闪避"
+	elif kind == "hit" and bool(event.get("critical", false)):
+		text = "暴击 %d" % amount
+	elif kind == "heal":
 		text = "+" + str(amount)
 	elif kind == "down":
-		text = "倒地"
+		text = "" if bool(event.get("paired_hit", false)) else "倒地"
 	elif kind == "card":
 		text = "战意"
 	elif kind == "recruit":
 		text = "加入"
 	elif kind == "level":
 		text = "升级"
+	var style: String = kind
+	if kind == "hit" and bool(event.get("lethal", false)):
+		style = "lethal"
+		text = "击倒 %d" % amount
+	elif kind == "hit" and bool(event.get("critical", false)):
+		style = "critical"
+	elif kind == "hit" and amount == 0:
+		style = "dodge"
 	if not text.is_empty():
-		var label: Label3D = Label3D.new()
-		label.text = text
-		label.position = pos + Vector3.UP * 1.5
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.font_size = 40
-		label.pixel_size = 0.009
-		label.modulate = color
-		label.outline_size = 9
-		label.outline_modulate = Color("162332")
-		if _font != null:
-			label.font = _font
-		_fx_root.add_child(label)
-		_effects.append({"node": label, "age": 0.0, "life": 1.1, "mode": "rise"})
+		_spawn_number(text, pos, style, color)
+
+func _spawn_number(text: String, pos: Vector3, style: String, tint: Color) -> void:
+	var settings: Array = NUMBER_STYLES.get(style, [40, tint, 0.92, 0.55, 0.9])
+	var base: Vector3 = pos + Vector3.UP * 1.5
+	var occupied: Dictionary = {}
+	for effect: Dictionary in _effects:
+		if effect["mode"] != "number":
+			continue
+		var gap: Vector3 = effect["anchor"] - base
+		if absf(gap.dot(camera.basis.x)) < 1.65 and absf(gap.dot(camera.basis.y)) < 0.92:
+			occupied[effect["lane"]] = true
+	var lane: int = 0
+	while occupied.has(lane):
+		lane += 1
+	var side: float = (1.0 if lane % 2 == 1 else -1.0) * ceilf(lane * 0.5)
+	var origin: Vector3 = base + camera.basis.x * side * 0.42 + camera.basis.y * lane * 0.58
+	var label := Label3D.new()
+	label.text = text
+	label.position = origin
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = int(settings[0])
+	label.pixel_size = 0.009
+	label.modulate = settings[1]
+	label.outline_size = 9
+	label.outline_modulate = Color("162332")
+	if _font != null:
+		label.font = _font
+	_fx_root.add_child(label)
+	_effects.append({"node": label, "age": 0.0, "life": settings[2], "mode": "number", "from": origin, "anchor": base, "lane": lane, "rise": settings[3], "curve": settings[4]})
+
+func _spawn_fragments(pos: Vector3, direction: Vector3) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.09, 0.065, 0.045)
+	var warm: StandardMaterial3D = _material("impact_ember", Color("ffb45e"), true, 0.5)
+	var dark: StandardMaterial3D = _material("impact_fragment", Color("cc5745"), true)
+	for i: int in range(12):
+		var angle: float = TAU * float(i) / 12.0
+		var ray := Vector3(cos(angle), 0.0, sin(angle))
+		var shard: MeshInstance3D = _mesh(_fx_root, mesh, warm if i % 3 == 0 else dark)
+		shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shard.position = pos + ray * 0.21 + Vector3.UP * (0.64 + 0.07 * (i % 4))
+		shard.rotation.z = angle
+		var velocity: Vector3 = ray * (1.0 + 0.45 * (i % 3)) + direction + Vector3.UP * (1.1 + 0.28 * (i % 4))
+		_effects.append({"node": shard, "age": 0.0, "life": 0.44 + 0.035 * (i % 4), "mode": "fragment", "from": shard.position, "velocity": velocity})
+
+func _play_impact(event: Dictionary, actor: Dictionary, target: Dictionary) -> void:
+	var pos: Vector3 = target["node"].position
+	var origin: Vector3 = actor["node"].position if not actor.is_empty() else pos
+	var direction := Vector3(pos.x - origin.x, 0.0, pos.z - origin.z).normalized()
+	var amount: int = int(event.get("amount", 0))
+	target["reaction_at"] = _clock
+	target["dodging"] = amount == 0
+	if amount == 0:
+		target["dodge_offset"] = (camera.basis.x if direction.is_zero_approx() else direction.cross(Vector3.UP)) * 0.17
+	else:
+		var critical: bool = bool(event.get("critical", false))
+		var lethal: bool = bool(event.get("lethal", false))
+		_hitstop = 0.13 if lethal else (0.09 if critical else 0.04)
+		var ratio: float = clampf(float(amount) / maxf(1.0, float(target["max_hp"])), 0.0, 1.0)
+		event["damage_ratio"] = ratio
+		var emphasis: float = (0.08 if critical else 0.0) + (0.12 if lethal else 0.0)
+		_shake = maxf(_shake, minf(0.035 + ratio * 0.28 + emphasis, 0.43))
+		_shake_direction = direction * 0.65
+		if critical or lethal:
+			_flash_actor(target["sprite"], 1.65 if critical else 1.0)
+		if not _cinematic_active and (lethal or bool(target["data"].get("boss", false))):
+			_action_camera_focus = pos + Vector3.UP * 0.45
+			_action_camera_strength = 0.88 if lethal else 0.66
+			_action_camera_until = _camera_clock + (0.36 if lethal else 0.27)
+		target["state"] = "hit"
+		target["anim_until"] = _clock + 0.32
+		_set_actor_frame(target, "hit", roundi(float(target["facing_angle"]) / (PI * 0.5)), 0)
+	_apply_actor_pose(target)
+
+func _flash_actor(sprite: Sprite3D, energy: float) -> void:
+	if not sprite.visible:
+		return
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = sprite.texture
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.billboard_keep_scale = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	material.alpha_scissor_threshold = sprite.alpha_scissor_threshold
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.emission_enabled = true
+	material.emission = Color.WHITE
+	material.emission_energy_multiplier = energy
+	sprite.material_override = material
+	_impact_flashes[sprite] = _camera_clock + 0.045
 
 func _process_effects(dt: float) -> void:
 	for i: int in range(_effects.size() - 1, -1, -1):
@@ -979,6 +1290,18 @@ func _process_effects(dt: float) -> void:
 				node.position.y += dt * _speed * 0.65
 				if node is GeometryInstance3D:
 					(node as GeometryInstance3D).transparency = maxf(0.0, (fraction - 0.5) * 2.0)
+			"number":
+				var label: Label3D = node as Label3D
+				var origin: Vector3 = entry["from"]
+				label.position = origin + Vector3.UP * float(entry["rise"]) * pow(fraction, float(entry["curve"]))
+				label.modulate.a = 1.0 - smoothstep(0.56, 1.0, fraction)
+				label.outline_modulate.a = label.modulate.a
+			"fragment":
+				var origin: Vector3 = entry["from"]
+				var velocity: Vector3 = entry["velocity"]
+				node.position = origin + velocity * age + Vector3.DOWN * 3.6 * age * age
+				node.rotation.x = age * 13.0
+				node.scale = Vector3.ONE * (1.0 - smoothstep(0.35, 1.0, fraction))
 			"projectile":
 				var start: Vector3 = entry["from"]
 				var finish: Vector3 = entry["to"]

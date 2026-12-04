@@ -10,6 +10,7 @@ const PAPER := Color("ede2c8")
 const GOLD := Color("d4b079")
 const MUTED := Color("8ca9a3")
 const RED := Color("d5714d")
+const FACING_NAMES: Array[String] = ["↑ 北", "→ 东", "↓ 南", "← 西"]
 const NAMES := {"沈烬":"shen","陆岑":"lu","唐苇":"tang","闻笙":"wen","迟墨":"chi","阮渡":"ruan","苏衡":"su","叶芷":"ye","裴铎":"pei","祁衡":"qi","收债队长":"captain"}
 const DEFAULTS := {"brightness":1.0,"resolution":0,"fullscreen":false,"vsync":true,"bloom":true,"dof":true,"particles":true,"master":0.75,"music":0.65,"sfx":0.8,"text_speed":55.0,"auto_play":false,"animation_speed":1.0,"skip_read":false,"crt":0,"scanline":0.12,"curvature":0.025,"vignette":0.2,"aberration":0.0007,"mask_strength":0.08,"flicker":0.012,"noise":0.008}
 
@@ -33,6 +34,9 @@ var target_id: String = ""
 var hovered: Vector2i = Vector2i(-1,-1)
 var ai_wait: float = 0.0
 var action_lock: float = 0.0
+var facing_target: Vector2i = Vector2i(-1, -1)
+var facing_override: int = -1
+var phase_scene_pending: bool = false
 var scene_queue: Array = []
 var dialogue_lines: Array = []
 var dialogue_index: int = 0
@@ -50,6 +54,7 @@ var battle_panel: VBoxContainer
 var forecast_box: VBoxContainer
 var terrain_label: Label
 var log_box: RichTextLabel
+var end_action_button: Button
 var order_box: HBoxContainer
 var debug_game: bool = false
 var auto_test: bool = false
@@ -74,6 +79,7 @@ func _ready() -> void:
 	view.tile_hovered.connect(on_hover)
 	audio = A.new()
 	add_child(audio)
+	view.event_played.connect(play_event_sound)
 	var canvas := CanvasLayer.new()
 	canvas.layer = 5
 	add_child(canvas)
@@ -189,6 +195,7 @@ func clear_ui() -> void:
 	terrain_label = null
 	order_box = null
 	log_box = null
+	end_action_button = null
 
 func panel_at(parent: Control, anchor: Rect2, margins: Vector4 = Vector4(24,24,-24,-24)) -> VBoxContainer:
 	var p := PanelContainer.new()
@@ -464,6 +471,10 @@ func start_battle() -> void:
 	used_events = {}
 	view.set_battle(battle)
 	screen = "battle"
+	action_lock = 0.0
+	facing_target = Vector2i(-1, -1)
+	facing_override = -1
+	phase_scene_pending = false
 	audio.music("boss" if int(campaign.chapter)==4 else "battle")
 	audio.weather(str(battle.map.weather))
 	audio.duck(false)
@@ -472,7 +483,7 @@ func start_battle() -> void:
 	ai_wait = 0.7
 	show_battle_ui()
 	if int(campaign.chapter)==0:
-		toast("点蓝色格移动；选择攻击后点敌人查看预测。结束行动时选择朝向。",7.0)
+		toast("点蓝格移动，点敌人查看攻击预测。结束行动时自动朝向上次目标，方向键可调整。",7.0)
 
 func active() -> Dictionary:
 	return C.active_unit(battle)
@@ -521,6 +532,7 @@ func refresh_battle() -> void:
 		unit["max_hp"] = C.stats(unit).hp
 	view.sync(battle)
 	clean_children(battle_panel)
+	end_action_button = null
 	clean_children(forecast_box)
 	clean_children(order_box)
 	var sorted: Array = battle.units.filter(func(u: Dictionary) -> bool: return not u.get("removed",false))
@@ -554,7 +566,8 @@ func refresh_battle() -> void:
 		button("职业技能",show_skills,rr,bool(u.acted))
 		button("道具",show_items,rr,bool(u.acted))
 		button("说服　／　招募",func() -> void: select_skill("persuade"),battle_panel,bool(u.acted))
-		button("结束行动 · 选择朝向",show_facing,battle_panel)
+		end_action_button = button("结束行动",end_player_turn,battle_panel)
+		end_action_button.tooltip_text = "默认朝向上次目标，方向键可调整"
 	else:
 		battle_panel.add_child(label("敌方正在行动…" if u.team=="enemy" else "乡民正在撤离…",20,RED))
 	button("战术回溯　剩余 %d" % int(battle.rewinds_left),show_rewind,battle_panel,int(battle.rewinds_left)<=0)
@@ -573,6 +586,7 @@ func refresh_battle() -> void:
 	var selected: Dictionary=unit_by_id(str(battle.active_id))
 	if not selected.is_empty():
 		view.select_unit(selected)
+		update_facing_preview(selected)
 	if mine:
 		view.highlight(C.reachable(battle,u) if mode=="move" and not u.moved else {})
 	else:
@@ -694,47 +708,48 @@ func execute_target() -> void:
 	var target: Dictionary = unit_by_id(target_id)
 	if target.is_empty():
 		return
+	var aimed_cell := Vector2i(int(target.x), int(target.z))
 	var result: Dictionary = C.perform_action(battle,active(),target,chosen_skill)
 	if not result.ok:
 		toast(str(result.reason))
 		return
+	facing_target = aimed_cell
 	after_action(result.events)
 
-func play_event_sounds(events: Array) -> void:
-	for event: Dictionary in events:
-		var kind: String=str(event.get("type",""))
-		var sound: String=""
-		match kind:
-			"move":
-				var actor: Dictionary=unit_by_id(str(event.get("actor","")))
-				if not actor.is_empty():
-					var terrain: String=str(C.tile(battle,int(actor.x),int(actor.z)).type)
-					sound="stepWater" if terrain in ["shallow","swamp"] else ("stepGrass" if terrain in ["grass","forest","snow"] else "stepStone")
-			"attack":
-				var actor: Dictionary=unit_by_id(str(event.get("actor","")))
-				sound="arrow" if not actor.is_empty() and str(actor.class_id) in ["archer","star"] else "sword"
-			"cast":
-				sound=str(event.get("element","light"))
-				if sound=="none": sound="shield"
-			"hit":
-				if int(event.get("amount",0))==0: sound="dodge"
-			"heal": sound="heal"
-			"down": sound="down"
-			"card": sound="coin" if str(event.get("element",""))=="gold" else "card"
-			"recruit": sound="persuadeOk" if int(event.get("amount",0))>0 else "persuadeNo"
-			"level": sound="level"
-			"critical": sound="critical"
-			"dodge": sound="dodge"
-			"revive": sound="revive"
-			"shield": sound="shield"
-			"phase": sound="bell"
-			"persuade_fail": sound="persuadeNo"
-		if not sound.is_empty(): audio.sfx(sound)
+func play_event_sound(event: Dictionary) -> void:
+	var kind: String=str(event.get("type",""))
+	var sound: String=""
+	match kind:
+		"move":
+			var actor: Dictionary=unit_by_id(str(event.get("actor","")))
+			if not actor.is_empty():
+				var terrain: String=str(C.tile(battle,int(actor.x),int(actor.z)).type)
+				sound="stepWater" if terrain in ["shallow","swamp"] else ("stepGrass" if terrain in ["grass","forest","snow"] else "stepStone")
+		"attack":
+			var actor: Dictionary=unit_by_id(str(event.get("actor","")))
+			sound="arrow" if not actor.is_empty() and int(C.stats(actor).range)>1 else "sword"
+		"cast":
+			sound=str(event.get("element","light"))
+			if sound=="none": sound="shield"
+		"hit":
+			if int(event.get("amount",0))==0: sound="dodge"
+			else: audio.impact(float(event.get("damage_ratio",0.0)),bool(event.get("critical",false)),bool(event.get("lethal",false)))
+		"heal": sound="heal"
+		"down":
+			if not event.get("paired_hit",false): sound="down"
+		"card": sound="coin" if str(event.get("element",""))=="gold" else "card"
+		"recruit": sound="persuadeOk" if int(event.get("amount",0))>0 else "persuadeNo"
+		"level": sound="level"
+		"dodge": sound="dodge"
+		"revive": sound="revive"
+		"shield": sound="shield"
+		"phase": sound="bell"
+		"persuade_fail": sound="persuadeNo"
+	if not sound.is_empty(): audio.sfx(sound)
 
 func after_action(events: Array) -> void:
-	play_event_sounds(events)
-	view.effect(events)
-	action_lock = 0.35 / float(settings.animation_speed)
+	action_lock = view.effect(events)
+	refresh_battle()
 	for event: Dictionary in events:
 		if event.get("type","")=="recruit" and int(event.get("amount",0))>0:
 			campaign.flags["recruited"] = true
@@ -742,14 +757,19 @@ func after_action(events: Array) -> void:
 			play_scenes(["event3"],func() -> void: screen="battle"; show_battle_ui())
 			return
 		if event.get("type","")=="phase" and not used_events.has("event5"):
-			used_events["event5"] = true
-			play_scenes(["event5"],func() -> void: screen="battle"; show_battle_ui())
+			phase_scene_pending = true
 			return
 	if trigger_battle_event(): return
-	if not str(C.outcome(battle)).is_empty():
+	if action_lock<=0.0 and not str(C.outcome(battle)).is_empty():
 		resolve_battle()
-		return
-	refresh_battle()
+
+func start_pending_phase_scene() -> bool:
+	if not phase_scene_pending:
+		return false
+	phase_scene_pending = false
+	used_events["event5"] = true
+	play_scenes(["event5"],func() -> void: screen="battle"; show_battle_ui())
+	return true
 
 func trigger_battle_event() -> bool:
 	var index: int=int(battle.get("level_index",0))
@@ -781,28 +801,44 @@ func show_items() -> void:
 	button("返回",close_modal,v)
 	focus_first(modal)
 
-func show_facing() -> void:
+func end_facing(u: Dictionary) -> int:
+	if facing_override >= 0:
+		return facing_override
+	if facing_target.x >= 0 and facing_target != Vector2i(int(u.x), int(u.z)):
+		return C._facing_toward(u, {"x": facing_target.x, "z": facing_target.y})
+	return int(u.facing)
+
+func update_facing_preview(u: Dictionary) -> void:
+	if u.team != "player":
+		view.preview_facing(-1)
+		return
+	var direction: int = end_facing(u)
+	var marker: String = FACING_NAMES[direction]
+	end_action_button.text = "结束行动  " + marker
+	view.preview_facing(direction)
+
+func end_player_turn() -> void:
 	if not player_control():
 		return
-	var v: VBoxContainer = open_modal("结束行动 · 面向何方",570)
-	v.add_child(label("侧面与背后更容易受到重创。只移动或只行动，下一次等待更短。",18,MUTED))
-	var r: HBoxContainer = row(v)
-	for i: int in 4:
-		button(["↑ 北","→ 东","↓ 南","← 西"][i],func() -> void:
-			close_modal()
-			var ended: Dictionary=C.end_turn(battle,i)
-			mode="move"
-			ai_wait=0.55
-			after_action(ended.get("events",[])),r)
-	button("返回",close_modal,v)
-	focus_first(modal)
+	var ended: Dictionary = C.end_turn(battle,end_facing(active()))
+	if not ended.ok:
+		return
+	facing_target = Vector2i(-1, -1)
+	facing_override = -1
+	mode="move"
+	ai_wait=0.55
+	after_action(ended.get("events",[]))
 
 func show_rewind() -> void:
+	if action_lock>0.0:
+		return
 	var v: VBoxContainer = open_modal("战术回溯",650)
 	v.add_child(label("还原行动前的战场与随机状态；已经使用的回溯次数不会返还。",18,MUTED))
 	for i: int in mini(8,battle.history.size()):
 		button("回到 %d 次己方行动之前" % (i+1),func() -> void:
 			var result = C.rewind(battle,i+1)
+			facing_target = Vector2i(-1, -1)
+			facing_override = -1
 			campaign.flags["recruited"]=bool(battle.flags.get("recruited_ruan",campaign.flags.get("recruited",false))) if int(battle.level_index)!=2 else bool(battle.flags.get("recruited_ruan",false))
 			used_events={}
 			for event_key: String in battle.flags:
@@ -1261,7 +1297,7 @@ func persist_settings() -> void:
 func show_help() -> void:
 	var v: VBoxContainer=open_modal("操作说明",920)
 	v.add_child(label("鼠标左键　选择地格或目标；攻击必须在预测面板再次确认。\nQ / E　镜头按90°旋转；滚轮　缩放。\n空格 / Enter　显示完整台词，再次按下推进。\nEsc　暂停 / 返回；R　战术回溯；Tab　切换敌方目标。",22))
-	v.add_child(label("战斗：每个单位按WT独立行动，不是双方轮流。一次行动最多移动一次、使用技能/攻击/道具一次；结束时选择朝向。仅移动或仅行动将更快再次行动。\n高地和侧背攻击有优势；森林提升回避，水与雪影响移动和元素。说服阮渡需要靠近，降低其生命会提高成功率。\n倒地单位在自己的3次行动后撤退或永久阵亡，可用复苏药或神官技能救援。",20,MUTED))
+	v.add_child(label("战斗：每个单位按WT独立行动。每次可移动一次、攻击或使用技能与道具一次。结束行动时默认朝向刚才的目标，方向键可微调。仅移动或仅行动将更快再次行动。\n高地和侧背攻击有优势；森林提升回避，水与雪影响移动和元素。说服阮渡需要靠近，降低其生命会提高成功率。\n倒地单位在自己的3次行动后撤退或永久阵亡，可用复苏药或神官技能救援。",20,MUTED))
 	v.add_child(label("营地：补充药品、学习职业技能、分配属性点、转职和编队。手动存档仅在地图/营地可用；每战开始前会自动保存。",20))
 	button("明白了",close_modal,v)
 	focus_first(modal)
@@ -1308,7 +1344,7 @@ func toast(text: String, duration: float = 3.0) -> void:
 		if toast_label.text==text: toast_label.hide())
 
 func _process(delta: float) -> void:
-	action_lock=maxf(0.0,action_lock-delta)
+	action_lock=view.action_time_left()
 	if is_instance_valid(modal): return
 	if screen=="dialogue" and is_instance_valid(dialogue_text):
 		dialogue_elapsed+=delta
@@ -1318,6 +1354,7 @@ func _process(delta: float) -> void:
 			advance_dialogue()
 	if screen!="battle" or action_lock>0:
 		return
+	if start_pending_phase_scene(): return
 	if not str(C.outcome(battle)).is_empty(): resolve_battle(); return
 	var u: Dictionary=active()
 	if u.is_empty(): return
@@ -1328,6 +1365,14 @@ func _process(delta: float) -> void:
 			var turn_result: Dictionary=C.ai_turn(battle)
 			ai_wait=0.75
 			after_action(turn_result.get("events",[]))
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var direction: int = [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT].find(event.keycode)
+		if direction >= 0 and player_control():
+			facing_override = direction
+			update_facing_preview(active())
+			get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:

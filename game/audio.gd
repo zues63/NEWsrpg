@@ -71,7 +71,7 @@ func music(id: String) -> void:
 	faded.tween_property(next, "volume_db", -7.0 if ducked else 0.0, 0.7)
 	faded.chain().tween_callback(old.stop)
 
-func sfx(id: String) -> void:
+func sfx(id: String, gain: float = 0.0, pitch: float = 1.0) -> void:
 	if DisplayServer.get_name()=="headless" and not OS.get_cmdline_user_args().has("--test-audio"):
 		return
 	var stream: AudioStream = _stream("sfx_" + id)
@@ -80,9 +80,23 @@ func sfx(id: String) -> void:
 	for p: AudioStreamPlayer in effects:
 		if not p.playing:
 			p.stream = stream
-			p.pitch_scale = randf_range(0.97, 1.03)
+			p.volume_db = gain
+			p.pitch_scale = pitch * randf_range(0.97, 1.03)
 			p.play()
 			return
+
+func impact(ratio: float, critical: bool, lethal: bool) -> void:
+	if lethal:
+		sfx("shield", -9.0, 0.88)
+		sfx("down", -2.5, 0.72)
+	elif ratio < 0.16:
+		sfx("stepStone", -9.0, 1.36)
+	elif ratio < 0.32:
+		sfx("shield", -8.0, 0.95)
+	else:
+		sfx("down", -4.0, 1.18)
+	if critical:
+		sfx("critical", -4.5, 0.94)
 
 func duck(value: bool) -> void:
 	ducked = value

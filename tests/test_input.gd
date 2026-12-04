@@ -57,17 +57,15 @@ func run() -> void:
 			break
 	expect(moved,"real projected mouse click moves unit")
 	app.action_lock=0
-	app.show_facing()
+	var facing_key := InputEventKey.new()
+	facing_key.keycode=KEY_UP
+	facing_key.pressed=true
+	Input.parse_input_event(facing_key)
 	await process_frame
-	await process_frame
-	var north: Button=null
-	for n: Node in app.modal.find_children("*","Button",true,false):
-		if str(n.text).contains("北"):north=n;break
-	expect(north!=null,"north button exists")
-	if north!=null:
-		await press(north.get_global_rect().get_center())
-		expect(Core.active_unit(app.battle).id!=u.id,"real UI click ends action")
-	app.close_modal()
+	expect(app.end_action_button.text.contains("北") and not is_instance_valid(app.modal),"arrow previews facing without opening a modal")
+	expect(root.get_visible_rect().encloses(app.end_action_button.get_global_rect()),"end action button fits the viewport")
+	await press(app.end_action_button.get_global_rect().get_center())
+	expect(Core.active_unit(app.battle).id!=u.id and int(u.facing)==0,"real UI click ends action with keyboard override")
 	for i: int in 90:
 		var start: int=Time.get_ticks_usec()
 		await process_frame
