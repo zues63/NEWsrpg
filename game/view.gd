@@ -73,6 +73,10 @@ var _action_camera_focus: Vector3
 var _action_camera_strength: float = 0.0
 var _impact_flashes: Dictionary = {}
 var _facing_preview: int = -1
+var _occluders: Array[Dictionary] = []
+var _follow_actor_id: String = ""
+var _follow_target_id: String = ""
+var _follow_until: float = 0.0
 
 var map_builder: MapBuilder
 var unit_rig: UnitRig
@@ -135,6 +139,10 @@ func set_battle(b: Dictionary) -> void:
 	_action_camera_until = 0.0
 	_impact_flashes.clear()
 	_facing_preview = -1
+	_occluders.clear()
+	_follow_actor_id = ""
+	_follow_target_id = ""
+	_follow_until = 0.0
 	_cinematic_active = false
 	_last_speaker = ""
 	_cinematic_until = 0.0
@@ -181,6 +189,9 @@ func effect(events: Array) -> float:
 func action_time_left() -> float:
 	return maxf(0.0, _action_until - _clock) / _speed + _hitstop
 
+func is_following_action() -> bool:
+	return not _cinematic_active and not _follow_actor_id.is_empty() and (_clock < _follow_until or not _pending_events.is_empty())
+
 func rotate_camera(dir: int) -> void:
 	camera_rig.rotate_camera(dir)
 
@@ -225,6 +236,7 @@ func _process(delta: float) -> void:
 			_impact_flashes.erase(material)
 	if not _battle.is_empty():
 		camera_rig.update_hover()
+		camera_rig.update_occlusion(minf(delta, 0.1))
 	var stopped: float = minf(delta, _hitstop)
 	_hitstop -= stopped
 	var dt: float = minf(delta - stopped, 0.1)

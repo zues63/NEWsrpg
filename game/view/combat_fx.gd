@@ -36,9 +36,12 @@ func effect(events: Array) -> float:
 	var at: float = maxf(view._clock, view._action_until)
 	var caster: String = ""
 	var area_targets: Dictionary = {}
+	var primary_actor: String = ""
 	for i: int in range(events.size()):
 		var event: Dictionary = events[i].duplicate(true)
 		var kind: String = str(event.get("type", ""))
+		if primary_actor.is_empty() and kind in ["move", "attack", "cast"]:
+			primary_actor = str(event.get("actor", ""))
 		if kind == "critical":
 			continue
 		if kind == "hit" and int(event.get("amount", 0)) > 0:
@@ -67,6 +70,10 @@ func effect(events: Array) -> float:
 		view._pending_events.append({"at": at, "event": event})
 		at += event_beat(event)
 	view._action_until = at + (0.14 if area_targets.size() > 1 else 0.0)
+	if not primary_actor.is_empty():
+		view._follow_actor_id = primary_actor
+		view._follow_target_id = ""
+		view._follow_until = view._action_until + 0.18
 	return view.action_time_left()
 
 func matches_impact(marker: Dictionary, hit: Dictionary, kind: String) -> bool:
@@ -127,6 +134,15 @@ func play_event(event: Dictionary) -> void:
 	var target: Dictionary = view._units.get(target_id, {})
 	var color: Color = ELEMENT_COLORS.get(str(event.get("element", "")), Color("ffe2a1"))
 	var amount: int = int(event.get("amount", 0))
+	if kind == "move" and event.has("path") and not actor_id.is_empty():
+		view._follow_actor_id = actor_id
+		view._follow_target_id = ""
+		view._follow_until = maxf(view._follow_until, view._action_until + 0.18)
+	elif kind in ["windup", "attack", "cast"] and not actor_id.is_empty():
+		view._follow_actor_id = actor_id
+		view._follow_target_id = target_id
+	elif kind in ["hit", "heal", "down"] and not target_id.is_empty():
+		view._follow_target_id = target_id
 	if kind == "windup":
 		begin_windup(event, entry, target)
 		return

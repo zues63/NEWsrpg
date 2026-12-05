@@ -1,10 +1,10 @@
 {
-	"caveat": "短时非专用基准，窗口可见性与后台负载会影响数据；不保证目标帧率",
-	"checks": 3,
+	"caveat": "编辑器构建短时非专用基准，已关闭VSync；窗口可见性与后台负载影响数据，不保证发布帧率",
+	"checks": 4,
 	"failures": 0,
 	"gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
-	"median_frame_ms": 8.332,
-	"p95_frame_ms": 8.443,
+	"median_frame_ms": 8.334,
+	"p95_frame_ms": 8.423,
 	"renderer": "forward_plus",
-	"viewport": "(1440.0, 900.0)"
+	"viewport": "(1600.0, 900.0)"
 }

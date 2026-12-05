@@ -28,6 +28,21 @@ func setup_camera_and_markers() -> void:
 	view._hover.visible = false
 
 func update_camera(dt: float) -> void:
+	if not view._cinematic_active and not view._follow_actor_id.is_empty():
+		if view._units.has(view._follow_actor_id) and (view._clock < view._follow_until or not view._pending_events.is_empty()):
+			var actor_entry: Dictionary = view._units[view._follow_actor_id]
+			var actor_node: Node3D = actor_entry["node"]
+			var actor_pos: Vector3 = actor_node.position + Vector3.UP * 0.35
+			if not view._follow_target_id.is_empty() and view._follow_target_id != view._follow_actor_id and view._units.has(view._follow_target_id):
+				var target_entry: Dictionary = view._units[view._follow_target_id]
+				var target_node: Node3D = target_entry["node"]
+				var target_pos: Vector3 = target_node.position + Vector3.UP * 0.35
+				view._focus_target = actor_pos.lerp(target_pos, 0.42)
+			else:
+				view._focus_target = actor_pos
+		else:
+			view._follow_actor_id = ""
+			view._follow_target_id = ""
 	view._camera_clock += dt
 	var remaining: float = view._action_camera_until - view._camera_clock
 	var emphasis: float = smoothstep(0.0, 0.15, remaining) * view._action_camera_strength
@@ -59,7 +74,8 @@ func select_unit(u: Dictionary) -> void:
 	view._selection.visible = not u.is_empty() and not bool(u.get("removed", false))
 	if view._selection.visible:
 		view._selection.position = view._unit_position(u) + Vector3(0, 0.04, 0)
-		focus_tile(int(u.get("x", 0)), int(u.get("z", 0)))
+		if not view.is_following_action():
+			focus_tile(int(u.get("x", 0)), int(u.get("z", 0)))
 
 func highlight(cells: Dictionary, action: bool = false) -> void:
 	for child: Node in view._mark_root.get_children():
@@ -135,6 +151,42 @@ func update_hover() -> void:
 	view._hover.visible = cell.x >= 0
 	if view._hover.visible:
 		view._hover.position = Vector3(cell.x, view._height(cell.x, cell.y) + 0.035, cell.y)
+
+func update_occlusion(dt: float) -> void:
+	if view.camera == null or view._occluders.is_empty():
+		return
+	var pois: Array[Vector3] = []
+	for raw: Variant in view._units.values():
+		var entry: Dictionary = raw
+		var data: Dictionary = entry.get("data", {})
+		if bool(data.get("removed", false)):
+			continue
+		var node: Node3D = entry.get("node")
+		if is_instance_valid(node):
+			pois.append(node.position + Vector3.UP * 0.55)
+	if view._hover != null and view._hover.visible:
+		pois.append(view._hover.position + Vector3.UP * 0.4)
+	var cam_inv: Transform3D = view.camera.global_transform.affine_inverse()
+	var pois_local: Array[Vector3] = []
+	for p: Vector3 in pois:
+		pois_local.append(cam_inv * p)
+	for occ: Dictionary in view._occluders:
+		var occ_local: Vector3 = cam_inv * (occ["pos"] as Vector3)
+		var radius: float = float(occ.get("radius", 0.8))
+		var height: float = float(occ.get("height", 2.0))
+		var occluded: bool = false
+		for pl: Vector3 in pois_local:
+			if pl.z < occ_local.z - 0.15 and absf(pl.x - occ_local.x) < radius + 0.6 and pl.y >= occ_local.y - 0.75 and pl.y <= occ_local.y + height + 0.75:
+				occluded = true
+				break
+		var target_t: float = 0.72 if occluded else 0.0
+		var next_t: float = move_toward(float(occ.get("alpha", 0.0)), target_t, dt * 6.0)
+		occ["alpha"] = next_t
+		var meshes: Array = occ.get("meshes", [])
+		for m: Variant in meshes:
+			var gi: GeometryInstance3D = m as GeometryInstance3D
+			if is_instance_valid(gi):
+				gi.transparency = next_t
 
 func pick_tile(screen_position: Vector2) -> Vector2i:
 	if view.camera == null or view._battle.is_empty():

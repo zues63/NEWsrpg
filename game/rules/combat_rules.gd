@@ -200,6 +200,10 @@ static func line_of_sight(b: Dictionary, a: Dictionary, t: Dictionary, bow: bool
 		var ray_h: float = lerpf(float(from.h) + 1.2, float(to.h) + 1.2, fraction)
 		if bow:
 			ray_h += 4.0 * fraction * (1.0 - fraction) * 2.0
+		if bool(cell.get("gate_arch", false)):
+			var straight_through_gate: bool = not bow and int(a.x) == x and int(t.x) == x and ray_h <= float(cell.h) + 1.5
+			if not straight_through_gate:
+				return false
 		if float(cell.h) + float(cell.obstacle) > ray_h:
 			return false
 	return true

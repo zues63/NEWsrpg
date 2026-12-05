@@ -22,6 +22,7 @@ const CLASS_DEFAULT_WEAPON: Dictionary = {
 	"cleric": "staff",
 	"rogue": "dagger",
 	"oath": "sword",
+	"star": "bow",
 	"vanguard": "sword",
 	"warden": "spear",
 }
@@ -63,7 +64,7 @@ func sync_units(b: Dictionary) -> void:
 	if view._units.has(view._selected_id):
 		var entry: Dictionary = view._units[view._selected_id]
 		view._selection.position = entry["target"] + Vector3(0, 0.04, 0)
-		if view._clock > view._cinematic_until:
+		if view._clock > view._cinematic_until and not view.is_following_action():
 			view._focus_target = entry["target"]
 	else:
 		view._selection.visible = false
@@ -381,8 +382,18 @@ func refresh_unit(entry: Dictionary, u: Dictionary) -> void:
 	var sprite: MeshInstance3D = entry["sprite"]
 	var char_id: String = str(u.get("char_id", ""))
 	var class_id: String = str(u.get("class_id", "swordsman"))
-	var use_character: bool = not char_id.is_empty() and str(ORIGINAL_CLASSES.get(char_id, class_id)) == class_id
-	var appearance: String = str(u.get("sprite_id", char_id if use_character else class_id))
+	var explicit_sprite: String = str(u.get("sprite_id", ""))
+	var has_char_chibi: bool = false
+	if explicit_sprite.is_empty() and not char_id.is_empty():
+		if view._texture("res://assets/chibi/%s.png" % char_id) != null:
+			has_char_chibi = true
+		else:
+			for d: String in ["n", "e", "s", "w"]:
+				if view._texture("res://assets/chibi/%s_%s.png" % [char_id, d]) != null:
+					has_char_chibi = true
+					break
+	var use_character: bool = not char_id.is_empty() and (has_char_chibi or str(ORIGINAL_CLASSES.get(char_id, class_id)) == class_id)
+	var appearance: String = explicit_sprite if not explicit_sprite.is_empty() else (char_id if use_character else class_id)
 	var chibi_dir_textures: Dictionary = {}
 	for d: String in ["n", "e", "s", "w"]:
 		var dpath: String = "res://assets/chibi/%s_%s.png" % [appearance, d]

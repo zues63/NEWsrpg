@@ -44,7 +44,15 @@ static func ai_turn(b: Dictionary) -> Dictionary:
 	var boss: Dictionary = R.unit_by_id(b, str(b.goal.get("boss_id", "")))
 	var guard_anchor: Dictionary = {"x": u.start_x, "z": u.start_z} if u.boss or not R.living(boss) else {"x": boss.x, "z": boss.z}
 	var cautious: bool = u.team == "player" and (int(R.stats(u).range) > 1 or u.class_id in ["mage", "cleric", "star"])
+	var gate_mode: bool = u.team == "player" and str(b.goal.get("type", "")) == "gate"
+	var gate_occupant: Dictionary = R.occupant(b, 12, 7) if gate_mode else {}
+	var on_gate: bool = gate_mode and int(original_x) == 12 and int(original_z) == 7
+	var gate_free: bool = gate_mode and gate_occupant.is_empty()
+	var hold_gate: bool = on_gate and int(u.hp) * 2 >= int(R.stats(u).hp)
+	var can_seize_gate: bool = gate_free and not cautious and cells.has("12,7") and int(u.hp) * 2 >= int(R.stats(u).hp)
 	for cell: Dictionary in cells.values():
+		if hold_gate and (int(cell.x) != 12 or int(cell.z) != 7):
+			continue
 		if u.team == "enemy" and u.ai == "defend" and R.distance(cell, {"x": u.start_x, "z": u.start_z}) > 2:
 			continue
 		if u.team == "enemy" and u.ai == "guard" and R.distance(cell, guard_anchor) > (2 if u.boss else 4):
@@ -104,43 +112,53 @@ static func ai_turn(b: Dictionary) -> Dictionary:
 					for threat: Dictionary in targets:
 						if R.living(threat) and R.hostile(u, threat):
 							value -= float(maxi(0, 4 - R.distance(u, threat))) * 9.0
+				if gate_mode and not cautious and int(u.x) == 12 and int(u.z) == 7:
+					value += 65.0
 				if value > best_value:
 					best_value = value
 					best_action = {"x": int(u.x), "z": int(u.z), "target": t.id, "skill": skill_id}
 	u.x = original_x
 	u.z = original_z
-	if not best_action.is_empty() and best_value > 8.0:
+	if not best_action.is_empty() and best_value > (55.0 if can_seize_gate else 8.0):
 		if int(best_action.x) != original_x or int(best_action.z) != original_z:
 			B.move_unit(b, u, best_action.x, best_action.z)
 		B.perform_action(b, u, R.unit_by_id(b, best_action.target), best_action.skill)
 	else:
-		var paths: Dictionary = R.paths(b, u, 9999)
-		var destination: Dictionary = {}
-		var minimum: int = 999999
-		var attack_distance: int = int(R.stats(u).range)
-		if u.class_id in ["mage", "cleric", "star"]:
-			attack_distance = maxi(4, attack_distance)
-		for t: Dictionary in targets:
-			if not R.living(t) or not R.hostile(u, t):
-				continue
-			for candidate: Dictionary in paths.values():
-				if R.distance(candidate, t) > attack_distance or R.distance(candidate, t) < mini(3, attack_distance):
-					continue
-				if int(candidate.cost) < minimum and R.line_of_sight(b, candidate, t, attack_distance > 4):
-					minimum = int(candidate.cost)
-					destination = candidate
-		if not destination.is_empty():
-			var last: Dictionary = {}
-			for step: Dictionary in destination.path:
-				var key: String = "%d,%d" % [step.x, step.z]
-				if cells.has(key):
-					if u.team == "enemy" and u.ai == "defend" and R.distance(step, {"x": u.start_x, "z": u.start_z}) > 2:
+		if hold_gate:
+			pass
+		elif can_seize_gate:
+			B.move_unit(b, u, 12, 7)
+		else:
+			var paths: Dictionary = R.paths(b, u, 9999)
+			var destination: Dictionary = {}
+			if gate_free and not cautious and paths.has("12,7"):
+				destination = paths["12,7"]
+			else:
+				var minimum: int = 999999
+				var attack_distance: int = int(R.stats(u).range)
+				if u.class_id in ["mage", "cleric", "star"]:
+					attack_distance = maxi(4, attack_distance)
+				for t: Dictionary in targets:
+					if not R.living(t) or not R.hostile(u, t):
 						continue
-					if u.team == "enemy" and u.ai == "guard" and R.distance(step, guard_anchor) > (2 if u.boss else 4):
-						continue
-					last = step
-			if not last.is_empty() and (int(last.x) != original_x or int(last.z) != original_z):
-				B.move_unit(b, u, last.x, last.z)
+					for candidate: Dictionary in paths.values():
+						if R.distance(candidate, t) > attack_distance or R.distance(candidate, t) < mini(3, attack_distance):
+							continue
+						if int(candidate.cost) < minimum and R.line_of_sight(b, candidate, t, attack_distance > 4):
+							minimum = int(candidate.cost)
+							destination = candidate
+			if not destination.is_empty():
+				var last: Dictionary = {}
+				for step: Dictionary in destination.path:
+					var key: String = "%d,%d" % [step.x, step.z]
+					if cells.has(key):
+						if u.team == "enemy" and u.ai == "defend" and R.distance(step, {"x": u.start_x, "z": u.start_z}) > 2:
+							continue
+						if u.team == "enemy" and u.ai == "guard" and R.distance(step, guard_anchor) > (2 if u.boss else 4):
+							continue
+						last = step
+				if not last.is_empty() and (int(last.x) != original_x or int(last.z) != original_z):
+					B.move_unit(b, u, last.x, last.z)
 		if not u.acted:
 			for skill_id: String in skills:
 				if D.SKILLS[skill_id].type == "buff" and R.preview(b, u, u, skill_id).valid:

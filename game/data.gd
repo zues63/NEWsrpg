@@ -162,6 +162,8 @@ static func make_map(index: int) -> Dictionary:
 						terrain = "roof"
 					if x == 12 and z == 7:
 						h = 3
+					elif (x == 11 or x == 13) and z == 7:
+						obstacle = 5
 				4:
 					h = 1 + int((15 - z) / 3)
 					terrain = "stone"
@@ -172,6 +174,12 @@ static func make_map(index: int) -> Dictionary:
 						terrain = "roof"
 			# Sparse, explicit cover never seals a stair or a bridge.
 			if terrain != "deep" and ((x == 3 and z == 3) or (x == width - 3 and z == height - 4)):
-				obstacle = 2
-			tiles.append({"x":x,"z":z,"h":h,"type":terrain,"obstacle":obstacle})
+				obstacle = 5
+			var tile_dict: Dictionary = {"x":x,"z":z,"h":h,"type":terrain,"obstacle":obstacle}
+			if index == 3 and z == 7:
+				if x == 12:
+					tile_dict["gate_arch"] = true
+				elif x == 11 or x == 13:
+					tile_dict["gate_pillar"] = true
+			tiles.append(tile_dict)
 	return {"width":width,"height":height,"tiles":tiles,"theme":level.theme,"weather":level.weather}

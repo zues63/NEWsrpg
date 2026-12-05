@@ -81,6 +81,33 @@ func run() -> void:
 		view.select_unit({})
 		view.set_settings({"particles": false, "bloom": false, "dof": false})
 		print("VIEW_MAP_OK ", i + 1, " units=", battle.units.size(), " tiles=", battle.map.tiles.size())
+	var fort_c: Dictionary = C.new_campaign("easy")
+	fort_c.chapter = 2
+	C.choose_route(fort_c, "chaos")
+	fort_c.chapter = 3
+	var fort_b: Dictionary = C.create_battle(fort_c, 3)
+	view.set_battle(fort_b)
+	var ye_unit: Dictionary = C.unit_by_id(fort_b, "ye")
+	ye_unit.class_id = "star"
+	view.sync(fort_b)
+	check(view._units.has("ye") and bool(view._units["ye"]["chibi_mode"]), "Promoted ye should keep chibi mode")
+	check(str(view._units["ye"]["texture_path"]) == "res://assets/chibi/ye.png", "Promoted ye should keep character chibi sheet")
+	check(str(view._units["ye"]["weapon_kind"]) == "bow", "Promoted star class should map to bow")
+	check(view._occluders.size() > 0, "Level 4 should register architectural occluders")
+	C.place(ye_unit, 10, 9)
+	var pei_unit: Dictionary = C.unit_by_id(fort_b, "pei")
+	C.place(pei_unit, 13, 5)
+	check(not C.preview(fort_b, ye_unit, pei_unit, "attack").valid, "Gate arch/pillars should block diagonal bow shots")
+	var shen_unit: Dictionary = C.unit_by_id(fort_b, "shen")
+	view.effect([{"type": "move", "actor": shen_unit.id, "target": shen_unit.id, "path": [{"x": int(shen_unit.x), "z": int(shen_unit.z) - 1}]}, {"type": "attack", "actor": shen_unit.id, "target": pei_unit.id, "amount": 10, "element": "none"}])
+	view._process(0.05)
+	check(view.is_following_action(), "Action camera should stay active while enemy/unit acts")
+	var follow_focus: Vector3 = view._focus_target
+	view.select_unit(pei_unit)
+	check(view._focus_target.distance_to(follow_focus) < 0.01, "select_unit must not steal camera during active action")
+	for f: int in range(45):
+		view._process(0.05)
+	check(not view.is_following_action() and view._follow_actor_id.is_empty(), "Follow state should clear after action finishes")
 	view.free()
 	await process_frame
 	print("VIEW_SMOKE_COMPLETE failures=", failures)

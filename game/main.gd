@@ -70,6 +70,8 @@ var pending_plan: Dictionary = {}
 var queued_attack: Dictionary = {}
 var ai_banner_label: Label
 var ai_pending_turn: Dictionary = {}
+var _pending_turn_refresh: bool = false
+var _turn_handover_wait: float = 0.0
 var debug_game: bool = false
 var auto_test: bool = false
 var capture_root: String = "res://tests/screenshots"
@@ -123,11 +125,20 @@ func _ready() -> void:
 	canvas.add_child(modal_root)
 	toast_label = Label.new()
 	toast_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	toast_label.position = Vector2(-350, 104)
-	toast_label.size = Vector2(700, 48)
+	toast_label.offset_left = -330
+	toast_label.offset_top = 104
+	toast_label.offset_right = 330
+	toast_label.offset_bottom = 148
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label.add_theme_color_override("font_color", GOLD)
-	toast_label.add_theme_stylebox_override("normal", ui_kit.box(Color(0.04, 0.07, 0.11, 0.95), GOLD))
+	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	toast_label.add_theme_font_size_override("font_size", 18)
+	toast_label.add_theme_color_override("font_color", UiKit.GOLD_BRIGHT)
+	toast_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	toast_label.add_theme_constant_override("shadow_offset_y", 1)
+	var toast_sb := ui_kit.box(Color(0.075, 0.060, 0.050, 0.96), GOLD, 2, 6, 18, 8)
+	toast_sb.shadow_color = Color(0, 0, 0, 0.5)
+	toast_sb.shadow_size = 8
+	toast_label.add_theme_stylebox_override("normal", toast_sb)
 	toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast_label.hide()
 	canvas.add_child(toast_label)
@@ -254,6 +265,8 @@ func continue_game() -> void:
 
 func start_game(difficulty: String) -> void:
 	close_modal()
+	_pending_turn_refresh = false
+	_turn_handover_wait = 0.0
 	campaign = C.new_campaign(difficulty)
 	used_events = {}
 	battle = C.create_battle(campaign, 0)
@@ -312,6 +325,8 @@ func start_battle() -> void:
 	view.set_battle(battle)
 	screen = "battle"
 	action_lock = 0.0
+	_pending_turn_refresh = false
+	_turn_handover_wait = 0.0
 	facing_target = Vector2i(-1, -1)
 	facing_override = -1
 	phase_scene_pending = false
@@ -551,18 +566,29 @@ func summarize_ai_events(actor: Dictionary, events: Array) -> Dictionary:
 		summary = "%s 原地待机" % actor_name
 	return {"text": summary, "path": move_path, "target": target_unit}
 
-func after_action(events: Array) -> void:
+func after_action(events: Array, defer_turn_handover: bool = false) -> void:
 	action_lock = view.effect(events)
-	refresh_battle()
+	if defer_turn_handover:
+		view.sync(battle)
+	else:
+		refresh_battle()
 	for event: Dictionary in events:
 		if event.get("type", "") == "recruit" and int(event.get("amount", 0)) > 0:
+			_pending_turn_refresh = false
+			_turn_handover_wait = 0.0
 			campaign.flags["recruited"] = true
 			used_events["event3"] = true
 			play_scenes(["event3"], func() -> void: screen = "battle"; show_battle_ui())
 			return
 		if event.get("type", "") == "phase" and not used_events.has("event5"):
+			_pending_turn_refresh = false
+			_turn_handover_wait = 0.0
 			phase_scene_pending = true
 			return
+	if defer_turn_handover:
+		_pending_turn_refresh = true
+		_turn_handover_wait = 0.38
+		return
 	if action_lock <= 0.0:
 		if trigger_battle_event():
 			return
@@ -614,6 +640,8 @@ func end_player_turn() -> void:
 
 func apply_rewind(steps: int) -> void:
 	var result: Variant = C.rewind(battle, steps)
+	_pending_turn_refresh = false
+	_turn_handover_wait = 0.0
 	facing_target = Vector2i(-1, -1)
 	facing_override = -1
 	phase_scene_pending = false
@@ -694,6 +722,14 @@ func _process(delta: float) -> void:
 	dialogue_ui.tick(delta)
 	if screen != "battle" or action_lock > 0:
 		return
+	if _pending_turn_refresh:
+		_turn_handover_wait -= delta * float(settings.animation_speed)
+		if _turn_handover_wait > 0.0:
+			return
+		_pending_turn_refresh = false
+		view.preview_move({}, [])
+		view.trajectory({}, {}, false)
+		refresh_battle()
 	if not queued_attack.is_empty():
 		var qa: Dictionary = queued_attack
 		queued_attack = {}
@@ -737,10 +773,17 @@ func _process(delta: float) -> void:
 				view.preview_move(actor_snapshot, m_path)
 			var t_unit: Dictionary = info.get("target", {})
 			if not t_unit.is_empty():
-				view.trajectory(actor_snapshot, t_unit, true)
+				var attack_origin: Dictionary = actor_snapshot
+				if not m_path.is_empty() and m_path.back() is Dictionary:
+					attack_origin = m_path.back()
+				else:
+					var current_actor: Dictionary = unit_by_id(str(actor_snapshot.get("id", "")))
+					if not current_actor.is_empty():
+						attack_origin = current_actor
+				view.trajectory(attack_origin, t_unit, true)
 			ai_pending_turn = {}
-			ai_wait = 0.65
-			after_action(evs)
+			ai_wait = 0.45
+			after_action(evs, true)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:

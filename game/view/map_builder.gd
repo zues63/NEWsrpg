@@ -134,6 +134,8 @@ func apply_theme(map: Dictionary, index: int) -> void:
 	view._decor_root.set_meta("theme", theme)
 
 func obstacle(tile: Dictionary, pos: Vector3, seed_id: int) -> void:
+	if bool(tile.get("gate_pillar", false)):
+		return
 	var kind: String = str(tile.get("type", "stone"))
 	var model: String = "tree" if kind == "forest" or kind == "grass" else "pillar"
 	if kind == "snow":
@@ -142,6 +144,7 @@ func obstacle(tile: Dictionary, pos: Vector3, seed_id: int) -> void:
 		model = "crate"
 	var p: Node3D = prop(model, pos, 0.45 if model == "tree" or model == "pine" else 0.55)
 	p.rotation.y = float(seed_id % 4) * PI * 0.5
+	register_occluder(p, pos, 0.72, 2.0, false)
 
 func build_border(w: int, d: int, theme: String, index: int) -> void:
 	var stone: StandardMaterial3D = view._material("foundation", Color("263745"))
@@ -160,12 +163,19 @@ func build_border(w: int, d: int, theme: String, index: int) -> void:
 			prop_name = "pillar"
 		elif index == 4:
 			prop_name = "pillar" if i % 2 == 0 else "banner"
-		prop(prop_name, Vector3(x, -0.6, -1.35), 0.9 if prop_name == "house" else 0.75)
+		var border_pos := Vector3(x, -0.6, -1.35)
+		var border_prop: Node3D = prop(prop_name, border_pos, 0.9 if prop_name == "house" else 0.75)
+		if prop_name in ["house", "gate", "pillar", "tree", "pine"]:
+			register_occluder(border_prop, border_pos, 1.1 if prop_name == "house" else 0.75, 2.2, false)
 		if i % 2 == 0:
 			add_torch(Vector3(x, 0.0, -0.65), float(i))
 	for j: int in range(3):
 		var z: float = 1.5 + float(j) * float(d - 3) * 0.5
-		prop("banner" if j == 1 else "pillar", Vector3(-1.1, -0.55, z), 0.65)
+		var left_kind: String = "banner" if j == 1 else "pillar"
+		var left_pos := Vector3(-1.1, -0.55, z)
+		var left_prop: Node3D = prop(left_kind, left_pos, 0.65)
+		if left_kind == "pillar":
+			register_occluder(left_prop, left_pos, 0.7, 2.0, false)
 		add_torch(Vector3(-0.65, -0.1, z), float(j + 5))
 	if index == 0:
 		prop("boat", Vector3(w + 0.8, -0.3, d * 0.6), 0.85)
@@ -175,7 +185,10 @@ func build_border(w: int, d: int, theme: String, index: int) -> void:
 		for i: int in range(w + 1):
 			var wall: MeshInstance3D = view._box(view._decor_root, Vector3(0.9, 1.15 + (i % 2) * 0.25, 0.5), view._material("wall", Color("7a8a98")))
 			wall.position = Vector3(i - 0.5, 0.0, -1.05)
-		prop("gate", Vector3(w * 0.5, 0.0, -1.7), 1.1)
+			register_occluder(wall, wall.position, 0.55, 1.35, false)
+		var bgate_pos := Vector3(w * 0.5, 0.0, -1.7)
+		var bgate: Node3D = prop("gate", bgate_pos, 1.1)
+		register_occluder(bgate, bgate_pos, 1.65, 2.5, false)
 	for i: int in range(2):
 		var beam: SpotLight3D = SpotLight3D.new()
 		beam.position = Vector3(float(w) * (0.25 + i * 0.5), 9.0, -2.0)
@@ -316,6 +329,11 @@ func sync_objectives() -> void:
 		return
 	view._objective_key = signature
 	view._clear(view._objective_root)
+	var kept_occluders: Array[Dictionary] = []
+	for occ: Dictionary in view._occluders:
+		if not bool(occ.get("is_objective", false)):
+			kept_occluders.append(occ)
+	view._occluders = kept_occluders
 	view._floating_cards.clear()
 	var map: Dictionary = view._battle.get("map", {})
 	var cards: Array = view._battle.get("cards", [])
@@ -381,6 +399,8 @@ func add_objective_model(kind: String, x: int, z: int, color: Color) -> void:
 	if view._font != null:
 		label.font = view._font
 	holder.add_child(label)
+	if kind == "gate":
+		register_occluder(holder, holder.position, 1.65, 2.5, true)
 
 func diamond(parent: Node3D, color: Color) -> MeshInstance3D:
 	var mesh: PrismMesh = PrismMesh.new()
@@ -406,6 +426,37 @@ func reload_resources() -> void:
 			view._clear(holder)
 			holder.add_child(view._instantiate_model(model))
 			slot["loaded"] = true
+			for occ: Dictionary in view._occluders:
+				if occ.get("holder") == holder:
+					occ["meshes"] = _collect_meshes(holder)
+					var alpha: float = float(occ.get("alpha", 0.0))
+					for mesh: GeometryInstance3D in occ["meshes"]:
+						if is_instance_valid(mesh):
+							mesh.transparency = alpha
+
+func _collect_meshes(root: Node) -> Array[GeometryInstance3D]:
+	var list: Array[GeometryInstance3D] = []
+	if root is GeometryInstance3D:
+		list.append(root as GeometryInstance3D)
+	for child: Node in root.get_children():
+		if child is Label3D:
+			continue
+		list.append_array(_collect_meshes(child))
+	return list
+
+func register_occluder(holder: Node3D, pos: Vector3, radius: float, height: float, is_objective: bool = false) -> void:
+	var meshes: Array[GeometryInstance3D] = _collect_meshes(holder)
+	if meshes.is_empty():
+		return
+	view._occluders.append({
+		"holder": holder,
+		"pos": pos,
+		"radius": radius,
+		"height": height,
+		"alpha": 0.0,
+		"meshes": meshes,
+		"is_objective": is_objective,
+	})
 
 func terrain_material(kind: String) -> StandardMaterial3D:
 	var color: Color = TERRAIN_COLORS.get(kind, Color.WHITE)
