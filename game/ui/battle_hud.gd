@@ -227,7 +227,9 @@ func hud_command(text: String, icon: String, fn: Callable, parent: Node, disable
 	return b
 
 func hud_portrait(unit: Dictionary, pixels: int) -> TextureRect:
-	var face := kit.portrait(str(unit.char_id), "normal", pixels)
+	var unit_id: String = str(unit.get("id", ""))
+	var portrait_id: String = unit_id if (not unit_id.is_empty() and ResourceLoader.exists("res://assets/portraits/%s-normal.png" % unit_id)) else str(unit.get("char_id", ""))
+	var face := kit.portrait(portrait_id, "normal", pixels)
 	if face.texture is AtlasTexture:
 		var sprite: AtlasTexture = face.texture
 		sprite.region = Rect2(3, 100, 24, 24)

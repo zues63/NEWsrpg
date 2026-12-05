@@ -12,8 +12,8 @@ const NUMBER_STYLES: Dictionary = {
 	"heal": [46, Color("9ff5bb"), 1.10, 0.75, 1.35],
 	"lethal": [64, Color("ff9a70"), 1.30, 0.98, 0.60],
 }
-const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang": "archer", "wen": "cleric", "chi": "mage", "ruan": "rogue", "su": "knight", "ye": "archer", "pei": "knight", "qi": "oath"}
-const STORY_ACTORS: Dictionary = {"thomas": "civilian", "visa_officer": "civilian", "civilian_0": "civilian", "harbor_captain": "knight", "captain": "knight"}
+const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang": "archer", "wen": "cleric", "chi": "mage", "ruan": "rogue", "su": "knight", "ye": "archer", "pei": "knight", "qi": "oath", "captain": "knight", "harbor_captain": "knight", "thomas": "cleric", "visa_officer": "cleric", "civilian_0": "cleric", "civilian_1": "cleric", "civilian_2": "cleric"}
+const STORY_ACTORS: Dictionary = {"thomas": "thomas", "visa_officer": "visa_officer", "civilian_0": "civilian_0", "civilian_1": "civilian_1", "civilian_2": "civilian_2", "harbor_captain": "harbor_captain", "captain": "captain"}
 const STORY_CUES: Dictionary = {
 	"prologue": [Vector2i(3, 8), "粮册原件", "ledger"],
 	"pre1": [Vector2i(8, 4), "盐仓", "seals"],

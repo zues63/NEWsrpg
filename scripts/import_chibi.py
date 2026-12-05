@@ -5,6 +5,7 @@
 - 武器/盾牌：24x40 RGBA，竖直朝上居中，握柄支点位于底部向上 6px（y=34），Alpha 仅 0/255。
 - 同时生成 8x 放大审阅图：tests/pixel_review_chibi.png 与 tests/pixel_review_weapons.png。
 """
+import argparse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 from import_portraits import remove_white_bg
@@ -16,7 +17,12 @@ CHIBI_OUT = ROOT / "assets" / "chibi"
 WEAPON_OUT = ROOT / "assets" / "weapons"
 REVIEW_DIR = ROOT / "tests"
 
-CHAR_ORDER = ["shen", "lu", "tang", "wen", "chi", "ruan", "su", "ye"]
+CHAR_ORDER = [
+    "shen", "lu", "tang", "wen", "chi", "ruan", "su", "ye",
+    "pei", "qi", "captain", "harbor_captain", "thomas",
+    "visa_officer", "civilian_0", "civilian_1", "civilian_2", "swordsman",
+    "knight", "archer", "mage", "cleric", "oath",
+]
 # 2 视图配置：swap=True 表示左列是背面、右列是正面；flip_front/flip_back 表示该视图原图朝右需先翻转为朝左
 ISO_2DIR_SPEC: dict[str, dict[str, bool]] = {}
 
@@ -441,8 +447,8 @@ def build_weapons() -> list[str]:
     return saved
 
 
-def build_review_sheets(chibi_ids: list[str], weapon_ids: list[str]) -> None:
-    """生成 8x 放大 + 1x 原尺寸审阅拼图，模仿用户参考图排布，便于逐格视觉审查。"""
+def build_review_sheets(chibi_ids: list[str], weapon_ids: list[str], out_name: str = "pixel_review_chibi.png", include_extra: bool = True) -> None:
+    """生成 6x 放大 + 1x 原尺寸审阅拼图，模仿用户参考图排布，便于逐格视觉审查。"""
     bg = (31, 41, 51, 255)
     card_bg = (39, 51, 63, 255)
     border = (78, 96, 114, 255)
@@ -473,7 +479,9 @@ def build_review_sheets(chibi_ids: list[str], weapon_ids: list[str]) -> None:
         rx = pad + 4 * (cw + pad) + 12
         draw.text((rx, y0 + 12), f"{cid} (128x48)", fill=(235, 220, 185, 255))
         sheet.alpha_composite(sp, (rx, y0 + 44))
-    sheet.save(REVIEW_DIR / "pixel_review_chibi.png")
+    sheet.save(REVIEW_DIR / out_name)
+    if not include_extra:
+        return
 
     if "shen" in chibi_ids:
         shen_sp = Image.open(CHIBI_OUT / "shen.png")
@@ -521,6 +529,9 @@ def build_review_sheets(chibi_ids: list[str], weapon_ids: list[str]) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--review-ids", nargs="*", default=[])
+    args = parser.parse_args()
     CHIBI_OUT.mkdir(parents=True, exist_ok=True)
     chibi_imported = []
     for char_id in CHAR_ORDER:
@@ -555,6 +566,10 @@ def main() -> None:
 
     weapon_ids = build_weapons()
     build_review_sheets(chibi_imported, weapon_ids)
+    if args.review_ids:
+        sub_ids = [cid for cid in args.review_ids if cid in chibi_imported]
+        if sub_ids:
+            build_review_sheets(sub_ids, weapon_ids, out_name="pixel_review_batch.png", include_extra=False)
     print(f"纯正像素化完成: chibi(128x48)={chibi_imported}, weapons(24x40)={len(weapon_ids)}")
 
 

@@ -26,7 +26,8 @@ const CLASS_DEFAULT_WEAPON: Dictionary = {
 	"vanguard": "sword",
 	"warden": "spear",
 }
-const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang": "archer", "wen": "cleric", "chi": "mage", "ruan": "rogue", "su": "knight", "ye": "archer", "pei": "knight", "qi": "oath"}
+const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang": "archer", "wen": "cleric", "chi": "mage", "ruan": "rogue", "su": "knight", "ye": "archer", "pei": "knight", "qi": "oath", "captain": "knight", "harbor_captain": "knight", "thomas": "cleric", "visa_officer": "cleric", "civilian_0": "cleric", "civilian_1": "cleric", "civilian_2": "cleric"}
+const UNARMED_APPEARANCES: Array[String] = ["civilian", "civilian_0", "civilian_1", "civilian_2", "thomas", "visa_officer"]
 
 var view: Node3D
 
@@ -380,11 +381,21 @@ func resolve_weapon_kind(u: Dictionary) -> String:
 
 func refresh_unit(entry: Dictionary, u: Dictionary) -> void:
 	var sprite: MeshInstance3D = entry["sprite"]
+	var unit_id: String = str(u.get("id", ""))
 	var char_id: String = str(u.get("char_id", ""))
 	var class_id: String = str(u.get("class_id", "swordsman"))
 	var explicit_sprite: String = str(u.get("sprite_id", ""))
+	var has_unit_chibi: bool = false
+	if explicit_sprite.is_empty() and not unit_id.is_empty():
+		if view._texture("res://assets/chibi/%s.png" % unit_id) != null:
+			has_unit_chibi = true
+		else:
+			for d: String in ["n", "e", "s", "w"]:
+				if view._texture("res://assets/chibi/%s_%s.png" % [unit_id, d]) != null:
+					has_unit_chibi = true
+					break
 	var has_char_chibi: bool = false
-	if explicit_sprite.is_empty() and not char_id.is_empty():
+	if explicit_sprite.is_empty() and not has_unit_chibi and not char_id.is_empty():
 		if view._texture("res://assets/chibi/%s.png" % char_id) != null:
 			has_char_chibi = true
 		else:
@@ -393,7 +404,7 @@ func refresh_unit(entry: Dictionary, u: Dictionary) -> void:
 					has_char_chibi = true
 					break
 	var use_character: bool = not char_id.is_empty() and (has_char_chibi or str(ORIGINAL_CLASSES.get(char_id, class_id)) == class_id)
-	var appearance: String = explicit_sprite if not explicit_sprite.is_empty() else (char_id if use_character else class_id)
+	var appearance: String = explicit_sprite if not explicit_sprite.is_empty() else (unit_id if has_unit_chibi else (char_id if use_character else class_id))
 	var chibi_dir_textures: Dictionary = {}
 	for d: String in ["n", "e", "s", "w"]:
 		var dpath: String = "res://assets/chibi/%s_%s.png" % [appearance, d]
@@ -446,7 +457,8 @@ func refresh_unit(entry: Dictionary, u: Dictionary) -> void:
 	var weapon_id: String = str(equip.get("weapon", ""))
 	var w_path: String = "res://assets/weapons/%s.png" % weapon_id if not weapon_id.is_empty() else ""
 	var w_tex: Texture2D = view._texture(w_path) if not w_path.is_empty() else null
-	if w_tex == null:
+	var suppress_weapon: bool = weapon_id.is_empty() and (UNARMED_APPEARANCES.has(appearance) or char_id == "civilian")
+	if w_tex == null and not suppress_weapon:
 		w_path = "res://assets/weapons/%s.png" % weapon_kind
 		w_tex = view._texture(w_path)
 	entry["has_weapon_tex"] = w_tex != null

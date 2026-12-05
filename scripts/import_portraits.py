@@ -17,6 +17,23 @@ CHAR_MAP = {
     "芬恩·洛克.png": "ruan",
     "阿尔德里克·霍桑.png": "su",
     "希尔维娅·阿什伍德.png": "ye",
+    # 新增 9 位具名角色
+    "赫伯特·铁沃德.png": "pei",
+    "奥雷利乌斯·瓦伦.png": "qi",
+    "收债队长.png": "captain",
+    "港卫队长.png": "harbor_captain",
+    "托马斯·贝克.png": "thomas",
+    "维萨债官.png": "visa_officer",
+    "玛莎大婶.png": "civilian_0",
+    "哈罗德.png": "civilian_1",
+    "托比.png": "civilian_2",
+    # 新增 6 位通用兵种
+    "通用兵种·剑士.png": "swordsman",
+    "通用兵种·骑士.png": "knight",
+    "通用兵种·弓手.png": "archer",
+    "通用兵种·元素师.png": "mage",
+    "通用兵种·神官.png": "cleric",
+    "通用兵种·誓卫骑士.png": "oath",
 }
 
 

@@ -79,7 +79,9 @@ func show_line() -> void:
 	top.add_child(kit.label(str(app.stories[app.dialogue_scene].location), 18, UiKit.GOLD_BRIGHT))
 
 	# 2. 剧场级全身立绘
-	var standee_tex: Texture2D = kit.standee_texture(portrait_id)
+	var standee_tex: Texture2D = kit.standee_texture(speaker_id)
+	if standee_tex == null:
+		standee_tex = kit.standee_texture(portrait_id)
 	if standee_tex != null:
 		var figure := TextureRect.new()
 		figure.texture = standee_tex
@@ -105,8 +107,9 @@ func show_line() -> void:
 	var r: HBoxContainer = kit.row(v)
 	r.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	r.add_theme_constant_override("separation", 18)
-	if not portrait_id.is_empty() and standee_tex == null:
-		r.add_child(kit.framed_portrait(portrait_id, emotion, 122, UiKit.GOLD))
+	var portrait_key: String = speaker_id if (not speaker_id.is_empty() and ResourceLoader.exists("res://assets/portraits/%s-normal.png" % speaker_id)) else portrait_id
+	if not portrait_key.is_empty() and standee_tex == null:
+		r.add_child(kit.framed_portrait(portrait_key, emotion, 122, UiKit.GOLD))
 
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
