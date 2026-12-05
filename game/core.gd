@@ -156,7 +156,13 @@ static func create_battle(c: Dictionary, index: int) -> Dictionary:
 			enemies = [["knight",3,9,4,"guard","captain"],["swordsman",3,4,5,"attack"],["swordsman",3,9,7,"attack"],["archer",3,11,3,"defend"],["rogue",3,5,7,"attack","ruan"]]
 		3:
 			var old_friend: String = "tang" if c.route == "order" else "lu"
-			enemies = [[D.CHARACTERS[old_friend].class_id,5,12,3,"guard",old_friend],["knight",4,10,5,"guard"],["knight",4,13,6,"guard"],["knight",4,5,5,"defend"],["archer",4,4,3,"defend"],["archer",4,10,2,"defend"],["cleric",4,12,2,"guard"]]
+			enemies = [["knight",5,12,3,"guard","pei"],["knight",4,10,5,"guard"],["knight",4,13,6,"guard"],["knight",4,5,5,"defend"],["archer",4,4,3,"defend"],["archer",4,10,2,"defend"],["cleric",4,12,2,"guard"]]
+			if c.route == "order":
+				enemies[4] = ["archer",5,4,3,"defend",old_friend]
+				enemies[1] = ["swordsman",4,10,5,"defend"]
+				enemies[2] = ["knight",4,13,3,"guard"]
+			else:
+				enemies[1] = ["knight",5,10,5,"guard",old_friend]
 		4:
 			enemies = [["oath",6,8,1,"guard","qi"],["oath",5,6,5,"guard"],["oath",5,9,5,"guard"],["mage",5,4,4,"defend"],["mage",5,11,4,"defend"],["cleric",5,8,3,"guard"]]
 			if roster.size()<=5 and c.difficulty!="hard":
@@ -175,7 +181,9 @@ static func create_battle(c: Dictionary, index: int) -> Dictionary:
 		if i == 0 and index > 0:
 			enemy.boss = true
 			b.goal.boss_id = id
-			enemy.name = "苇湾队长" if char_id == "captain" else enemy.name
+			enemy.name = "收债队长" if char_id == "captain" else enemy.name
+		if id == "qi":
+			enemy.status.shield = 1
 		if id == "ruan":
 			enemy.recruitable = true
 			enemy.affinity = 2
@@ -183,9 +191,9 @@ static func create_battle(c: Dictionary, index: int) -> Dictionary:
 		enemy.mp = stats(enemy).mp
 		b.units.append(enemy)
 	if index == 2:
-		for i in range(3):
+		for i in range(D.VILLAGER_NAMES.size()):
 			var civilian: Dictionary = make_unit("civilian","cleric",1,"neutral","civilian_%d" % i)
-			civilian.name = "苇湾乡民%d" % (i+1)
+			civilian.name = D.VILLAGER_NAMES[i]
 			civilian.skills = {}
 			civilian.equipment = {"weapon":"","armor":"cloth_armor","accessory":""}
 			place(civilian,2+i,6)
@@ -484,6 +492,39 @@ static func action_range(b: Dictionary, u: Dictionary, skill_id: String = "attac
 			cells["%d,%d" % [cell.x,cell.z]] = {"x":int(cell.x),"z":int(cell.z)}
 	return cells
 
+static func best_attack_plan(b: Dictionary, u: Dictionary, target: Dictionary, skill_id: String = "attack") -> Dictionary:
+	var direct: Dictionary = preview(b, u, target, skill_id)
+	if bool(direct.get("valid", false)):
+		return {"valid": true, "needs_move": false, "move_to": {"x": int(u.x), "z": int(u.z)}, "path": [], "cost": 0, "preview": direct, "reason": ""}
+	if bool(u.get("moved", false)) or bool(u.get("acted", false)) or not living(u):
+		return {"valid": false, "needs_move": false, "move_to": {}, "path": [], "cost": 0, "preview": direct, "reason": str(direct.get("reason", "目标不在范围内"))}
+	var reaches: Dictionary = reachable(b, u)
+	var orig_x: int = int(u.x)
+	var orig_z: int = int(u.z)
+	var best_score: float = -1e18
+	var best_plan: Dictionary = {}
+	for cell_var: Variant in reaches.values():
+		var cell: Dictionary = cell_var
+		var cx: int = int(cell.x)
+		var cz: int = int(cell.z)
+		if cx == orig_x and cz == orig_z:
+			continue
+		if not occupant(b, cx, cz, str(u.id)).is_empty():
+			continue
+		u.x = cx
+		u.z = cz
+		var p: Dictionary = preview(b, u, target, skill_id)
+		if bool(p.get("valid", false)):
+			var score: float = (10000.0 if bool(p.get("kill", false)) else 0.0) + float(int(p.get("damage", 0))) * 10.0 + float(int(p.get("heal", 0))) * 10.0 + float(int(p.get("hit", 0))) * 3.0 - float(int(cell.get("cost", 0))) * 15.0
+			if score > best_score:
+				best_score = score
+				best_plan = {"valid": true, "needs_move": true, "move_to": {"x": cx, "z": cz}, "path": cell.get("path", []), "cost": int(cell.get("cost", 0)), "preview": p, "reason": ""}
+	u.x = orig_x
+	u.z = orig_z
+	if not best_plan.is_empty():
+		return best_plan
+	return {"valid": false, "needs_move": false, "move_to": {}, "path": [], "cost": 0, "preview": direct, "reason": str(direct.get("reason", "移动后仍无法触及目标"))}
+
 static func lower_difficulty(c: Dictionary, b: Dictionary, difficulty: String) -> Dictionary:
 	var ranks: Dictionary = {"easy":0,"normal":1,"hard":2}
 	var old: String = str(b.get("difficulty",c.get("difficulty","normal")))
@@ -527,6 +568,11 @@ static func _record(b: Dictionary, events: Array) -> void:
 		b.log = b.log.slice(b.log.size()-300)
 
 static func _down(b: Dictionary, u: Dictionary, attacker: Dictionary, events: Array) -> void:
+	if u.get("id", "") == b.goal.get("boss_id", ""):
+		if int(b.level_index) == 1 and int(u.hp) * 2 <= int(stats(u).hp):
+			b.flags.event2 = true
+		if int(b.level_index) == 3:
+			b.flags.event4 = true
 	if int(u.hp)>0 or u.removed:
 		return
 	if u.id=="qi" and not b.flags.get("boss_phase2",false):
@@ -537,7 +583,7 @@ static func _down(b: Dictionary, u: Dictionary, attacker: Dictionary, events: Ar
 		u.status = {}
 		u.skills.grey_judgment = 1
 		u.mp = stats(u).mp
-		events.append(_event("phase",u,u,2,"dark"))
+		events.append(_event("phase",u,u,2,"fire"))
 		return
 	u.hp = 0
 	u.down = 3
@@ -651,6 +697,7 @@ static func end_turn(b: Dictionary, facing: int = 0) -> Dictionary:
 	var u: Dictionary = active_unit(b)
 	if u.is_empty() or not b.outcome.is_empty():
 		return result(false,"战斗已经结束")
+	var begin_events: int = b.events.size()
 	u.facing = clampi(facing,0,3)
 	var delay: int = wt(u)
 	if u.moved and u.acted:
@@ -668,15 +715,14 @@ static func end_turn(b: Dictionary, facing: int = 0) -> Dictionary:
 	b.turn += 1
 	if u.team=="player":
 		b.player_turns += 1
-		if int(b.level_index)==0 and int(b.player_turns)>=3:
+		if int(b.level_index)==0 and int(b.player_turns)>=2:
 			b.flags.event1 = true
-		if int(b.level_index)==1 and int(b.player_turns)>=5:
-			b.flags.event2 = true
 		if int(b.level_index)==3:
 			var guard: Dictionary = occupant(b,12,7)
 			if not guard.is_empty() and guard.team=="player":
 				b.goal.gate_count += 1
 				b.flags.gate_contested = true
+				b.flags.event4 = true
 				for enemy: Dictionary in b.units:
 					if enemy.team=="enemy":
 						enemy.ai = "attack"
@@ -684,7 +730,6 @@ static func end_turn(b: Dictionary, facing: int = 0) -> Dictionary:
 				b.goal.gate_count = 0
 	if int(b.level_index)==3 and int(b.turn)>=12 and not b.flags.get("reinforced",false):
 		b.flags.reinforced = true
-		b.flags.event4 = true
 		for i in range(2):
 			var reinforcement: Dictionary = make_unit("swordsman","swordsman",4,"enemy","reinforcement_%d"%i)
 			var found: bool = false
@@ -699,7 +744,7 @@ static func end_turn(b: Dictionary, facing: int = 0) -> Dictionary:
 	_check_objectives(b)
 	if b.outcome.is_empty():
 		_advance(b)
-	return result(true)
+	return result(true,"",b.events.slice(begin_events))
 
 static func _advance(b: Dictionary) -> void:
 	for iteration in range(200):
@@ -1034,8 +1079,16 @@ static func finish_battle(c: Dictionary, b: Dictionary) -> Dictionary:
 	c.flags["won_%d"%int(b.level_index)] = true
 	if int(b.level_index)==2:
 		c.flags.rescued = b.goal.rescued
+		c.flags.villagers = {}
+		for i: int in range(D.VILLAGER_NAMES.size()):
+			var id: String = "civilian_%d" % i
+			var civilian: Dictionary = unit_by_id(b,id)
+			if not civilian.is_empty():
+				c.flags.villagers[id] = "evacuated" if civilian.get("escaped",false) else ("dead" if civilian.get("dead",false) else "unrescued")
 		c.flags.ruan_regret = not b.flags.get("recruited_ruan",false)
 		c.flags.recruited = bool(b.flags.get("recruited_ruan",false))
+	if int(b.level_index)==3 and b.flags.get("event4",false):
+		_promote_route_companion(roster_unit(c,_route_companion(b)),b.route,c.inventory)
 	if int(b.level_index)==1 and roster_unit(c,"chi").is_empty():
 		var joined: Dictionary = make_unit("chi","",3)
 		c.roster.append(joined)
@@ -1079,12 +1132,28 @@ static func change_class(c: Dictionary, id: String, class_id: String) -> Diction
 		return result(false,"无法转职")
 	var s: Dictionary = stats(u)
 	if class_id=="oath" and (int(u.level)<4 or int(s.vit)<16 or u.alignment!="order"):
-		return result(false,"誓卫需要等级4、体质16与秩序倾向")
+		return result(false,"誓卫骑士需要等级4、体质16与秩序倾向")
 	if class_id=="star" and (int(u.level)<4 or int(s.dex)<16 or u.alignment=="order"):
-		return result(false,"逐星者需要等级4、灵巧16与混沌或中立倾向")
+		return result(false,"逐星者需要等级4、灵巧16与自由或中立倾向")
 	if int(c.gold)<80:
 		return result(false,"金币不足")
 	c.gold -= 80
+	_apply_class(u,class_id,c.inventory)
+	return result(true)
+
+static func _route_companion(b: Dictionary) -> String:
+	return "su" if b.route=="order" else "ye"
+
+static func apply_fort_promotion(b: Dictionary) -> void:
+	if int(b.level_index)==3 and b.flags.get("event4",false):
+		_promote_route_companion(unit_by_id(b,_route_companion(b)),b.route,b.inventory)
+
+static func _promote_route_companion(u: Dictionary, route: String, inventory: Dictionary) -> void:
+	var class_id: String = "oath" if route=="order" else "star"
+	if not u.is_empty() and not u.get("dead",false) and u.class_id!=class_id:
+		_apply_class(u,class_id,inventory)
+
+static func _apply_class(u: Dictionary, class_id: String, inventory: Dictionary) -> void:
 	var previous: Dictionary = D.CLASSES[u.class_id]
 	var next: Dictionary = D.CLASSES[class_id]
 	for attr: String in D.ATTRIBUTES:
@@ -1097,11 +1166,10 @@ static func change_class(c: Dictionary, id: String, class_id: String) -> Diction
 		if not item_id.is_empty():
 			var allowed: Array = next.weapons if slot=="weapon" else next.armors
 			if not allowed.has(D.ITEMS[item_id].kind):
-				c.inventory[item_id] = int(c.inventory.get(item_id,0))+1
+				inventory[item_id] = int(inventory.get(item_id,0))+1
 				u.equipment[slot] = ""
 	u.hp = mini(int(u.hp),int(stats(u).hp))
 	u.mp = mini(int(u.mp),int(stats(u).mp))
-	return result(true)
 
 static func equip_item(c: Dictionary, id: String, item_id: String) -> Dictionary:
 	var u: Dictionary = _camp_unit(c,id)

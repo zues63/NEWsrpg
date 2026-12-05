@@ -41,6 +41,7 @@ func run() -> void:
 		if DisplayServer.get_name() != "headless":
 			await create_timer(0.6).timeout
 			await RenderingServer.frame_post_draw
+			await process_frame
 		view.cinematic(str(actor.char_id), "angry", i)
 		var original_x: int = actor.x
 		var original_z: int = actor.z

@@ -1,6 +1,6 @@
 # Build and verify Grey Crown without relying on PATH.
 param(
-    [string]$Godot = 'C:\GodotNET\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe',
+    [string]$Godot = (Join-Path $PSScriptRoot 'godot.cmd'),
     [switch]$SkipTests
 )
 $ErrorActionPreference = 'Stop'

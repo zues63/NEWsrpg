@@ -39,6 +39,7 @@ func run() -> void:
 	await process_frame
 	app.auto_test=true
 	app.set_process(false)
+	var skip_recruit: bool = OS.get_cmdline_user_args().has("--without-recruit")
 	for route: String in ["order","chaos"]:
 		app.start_game("normal")
 		drain()
@@ -54,6 +55,8 @@ func run() -> void:
 			expect(app.screen=="camp" and app.camp_tab=="出战","deployment displayed")
 			prepare()
 			app.start_battle()
+			if chapter==2 and skip_recruit:
+				Core.unit_by_id(app.battle,"ruan").recruitable=false
 			var actions: int=0
 			while app.screen=="battle" and actions<700:
 				var result: Dictionary=Core.ai_turn(app.battle)
@@ -61,6 +64,7 @@ func run() -> void:
 				app.after_action(result.events)
 				# This runner advances rules directly rather than waiting for the action camera.
 				app.start_pending_phase_scene()
+				if app.screen=="battle": app.trigger_battle_event()
 				drain()
 				if app.screen=="battle" and not Core.outcome(app.battle).is_empty(): app.resolve_battle()
 				actions+=1
@@ -77,7 +81,7 @@ func run() -> void:
 				expect(seen,"midbattle dialogue actually shown "+event_key)
 			if Core.outcome(app.battle)!="victory": break
 			if chapter==2:
-				expect(app.campaign.flags.get("recruited",false),"success-only recruit dialogue flag")
+				expect(bool(app.campaign.flags.get("recruited",false))!=skip_recruit,"success-only recruit dialogue flag")
 			app.finish_victory()
 			drain()
 			expect(app.screen==("ending" if chapter==4 else "camp"),"postbattle destination")

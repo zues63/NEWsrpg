@@ -10,20 +10,22 @@ Windows x86_64发行包内双击 **GreyCrown.exe**。首次游玩可先读 [STAR
 
 源工程用Godot **4.7.2** 打开`project.godot`，按F6/F5运行。Mono或标准编辑器都可以，本项目只用GDScript。
 
+本机开发从 `Start-Godot.cmd` 或已调整的桌面 Godot 快捷方式启动；它们使用 CPU 亲和性 `0xFFFFFF3F`，避开逻辑处理器 6、7（APIC 24、25）。命令行使用 `scripts/godot.cmd`；`scripts/build.ps1` 默认也使用该入口。直接双击引擎 EXE 或 `project.godot` 会绕过这些启动入口。此限制仅为本机稳定性临时规避，其他电脑不要直接套用，尚不能视为闪退已根治。
+
 ## 构建
 
 素材已经包含在源码中，日常构建不用重新生成。命令中的绝对路径是本机已核实安装位置；其他机器替换为自己的Godot路径。
 
 ```powershell
-& "C:\GodotNET\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --import
+& .\scripts\godot.cmd --headless --path . --import
 ```
 
 ```powershell
-& "C:\GodotNET\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --script res://tests/test_core.gd
+& .\scripts\godot.cmd --headless --path . --script res://tests/test_core.gd
 ```
 
 ```powershell
-& "C:\GodotNET\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --script res://tests/test_ui.gd
+& .\scripts\godot.cmd --headless --path . --script res://tests/test_ui.gd
 ```
 
 先创建build/windows目录，再导出（需要匹配4.7.2.stable的Windows模板）。本机使用Mono编辑器加标准模板，export_presets.cfg的custom_template已指向实际安装路径；其他机器须更改这两个路径，或用标准编辑器并清空custom_template使用默认模板：
@@ -33,7 +35,7 @@ New-Item -ItemType Directory -Force build/windows
 ```
 
 ```powershell
-& "C:\GodotNET\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --path . --export-release "Windows Desktop" build/windows/GreyCrown.exe
+& .\scripts\godot.cmd --headless --path . --export-release "Windows Desktop" build/windows/GreyCrown.exe
 ```
 
 ## 操作

@@ -26,7 +26,7 @@ func run() -> void:
 		check(false,"intentional runner failure")
 		quit(1 if failed>0 else 0)
 		return
-	for method: String in ["test_data","test_formula","test_paths","test_actions","test_wt_rewind","test_progression","test_saves","test_outcomes","test_edges","test_campaigns"]:
+	for method: String in ["test_data","test_formula","test_paths","test_actions","test_wt_rewind","test_progression","test_saves","test_outcomes","test_edges","test_story_battles","test_campaigns"]:
 		note("RUN "+method)
 		if call(method)!=true:
 			failed += 1
@@ -476,6 +476,67 @@ func prepare_camp(c: Dictionary) -> void:
 	while int(c.inventory.get("revive_item",0))<2 and int(c.gold)>=85:
 		C.buy(c,"revive_item")
 
+func test_story_battles() -> bool:
+	var harbor: Dictionary = arena()
+	var hero: Dictionary = add_unit(harbor,"shen","swordsman","player",2,2)
+	add_unit(harbor,"foe","swordsman","enemy",8,8)
+	harbor.active_id = hero.id
+	C.end_turn(harbor)
+	check(not harbor.flags.get("event1",false),"harbor dialogue waits for the second player action")
+	harbor.active_id = hero.id
+	C.end_turn(harbor)
+	check(harbor.flags.get("event1",false),"harbor dialogue unlocks after the second player action")
+
+	var canyon: Dictionary = arena()
+	canyon.level_index = 1
+	canyon.goal.type = "boss"
+	canyon.goal.boss_id = "pei"
+	var attacker: Dictionary = add_unit(canyon,"shen","swordsman","player",2,2)
+	var boss: Dictionary = add_unit(canyon,"pei","knight","enemy",3,2)
+	canyon.active_id = attacker.id
+	var damage: int = int(C.preview(canyon,attacker,boss).damage)
+	boss.hp = int(C.stats(boss).hp) / 2 + 1
+	canyon.rng = 0
+	check(damage>1,"canyon attack can cross the halfway threshold")
+	var r: Dictionary = C.perform_action(canyon,attacker,boss)
+	check(r.ok and canyon.flags.get("event2",false),"a strike that crosses half health unlocks the canyon scene")
+
+	for route: String in ["order","chaos"]:
+		var c: Dictionary = C.new_campaign("normal")
+		c.chapter = 2
+		C.choose_route(c,route)
+		c.chapter = 3
+		var fort: Dictionary = C.create_battle(c,3)
+		var friend_id: String = "tang" if route=="order" else "lu"
+		var companion_id: String = "su" if route=="order" else "ye"
+		var promotion: String = "oath" if route=="order" else "star"
+		var old_friend: Dictionary = C.unit_by_id(fort,friend_id)
+		check(fort.goal.boss_id=="pei" and not old_friend.boss,"Herbert commands and former ally remains a regular opponent")
+		var boss_path: Dictionary = fort.duplicate(true)
+		var striker: Dictionary = C.unit_by_id(boss_path,"shen")
+		var herbert: Dictionary = C.unit_by_id(boss_path,"pei")
+		C.place(striker,int(herbert.x),int(herbert.z)+1)
+		boss_path.active_id = striker.id
+		boss_path.rng = 0
+		var wound: Dictionary = C.perform_action(boss_path,striker,herbert)
+		check(wound.ok and herbert.hp<C.stats(herbert).hp and boss_path.flags.get("event4",false) and boss_path.goal.gate_count==0,"wounding Herbert triggers the scene without occupying the gate")
+		old_friend.hp = 0
+		check(C.outcome(fort).is_empty(),"defeating the former ally does not win the fortress")
+		var guard: Dictionary = C.unit_by_id(fort,"shen")
+		C.place(guard,12,7)
+		fort.active_id = guard.id
+		C.end_turn(fort)
+		check(int(fort.goal.gate_count)==1 and fort.flags.get("event4",false),"first gate occupation triggers the fortress scene")
+		var companion: Dictionary = C.unit_by_id(fort,companion_id)
+		C.apply_fort_promotion(fort)
+		var promoted: Dictionary = companion.duplicate(true)
+		C.apply_fort_promotion(fort)
+		check(companion.class_id==promotion and companion==promoted,"story promotion applies once")
+		C.unit_by_id(fort,"pei").hp=0
+		check(C.finish_battle(c,fort).ok and C.roster_unit(c,companion_id).class_id==promotion,"fortress boss victory persists promotion")
+		check(C.roster_unit(c,friend_id).departed and not C.roster_unit(c,friend_id).dead,"former ally survives and stays off the roster")
+	return true
+
 func test_campaigns() -> bool:
 	for difficulty: String in ["easy","normal"]:
 		for route: String in ["order","chaos"]:
@@ -493,13 +554,15 @@ func test_campaigns() -> bool:
 				if b.is_empty():
 					break
 				if index==3:
-					check(b.goal.boss_id==("tang" if route=="order" else "lu"),"old friend boss matches branch")
+					check(b.goal.boss_id=="pei","Herbert commands both routes")
 				var actions: int = 0
 				while C.outcome(b).is_empty() and actions<650:
 					var active: Dictionary = C.active_unit(b)
 					check(C.living(active),"scheduled live actor")
 					var action: Dictionary = C.ai_turn(b)
 					check(action.ok,"AI legal full action")
+					if index==3:
+						C.apply_fort_promotion(b)
 					actions += 1
 					b.events = []
 					if actions%100==0:
@@ -520,6 +583,7 @@ func test_campaigns() -> bool:
 					check(not C.roster_unit(c,"chi").is_empty(),"chi joins after second victory")
 				if index==2:
 					check(c.flags.get("recruited",false),"recruit persistence flag")
+					check(c.flags.villagers.size()==3 and c.flags.villagers.values().count("evacuated")==int(b.goal.rescued),"each villager outcome persists")
 				check(S.save_slot("test_campaign",c),"campaign boundary save")
 				c = S.load_slot("test_campaign")
 				check(not c.is_empty(),"continue real campaign from save")

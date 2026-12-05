@@ -21,6 +21,20 @@ const WALK_SPEED: float = 4.5
 const WALK_ACCEL: float = 28.0
 const REACTION_TIME: float = 0.20
 const ACTOR_HALF_HEIGHT: float = 24.0 * 0.027
+const CHIBI_SIZE: Vector2 = Vector2(32.0, 48.0) * 0.027
+const WEAPON_SIZE: Vector2 = Vector2(24.0, 40.0) * 0.027 * 0.78
+const WEAPON_PIVOT_OFFSET_Y: float = 14.0 * 0.027 * 0.78
+const CLASS_DEFAULT_WEAPON: Dictionary = {
+	"swordsman": "sword",
+	"knight": "spear",
+	"archer": "bow",
+	"mage": "staff",
+	"cleric": "staff",
+	"rogue": "dagger",
+	"oath": "sword",
+	"vanguard": "sword",
+	"warden": "spear",
+}
 const NUMBER_STYLES: Dictionary = {
 	"hit": [42, Color("fff1d3"), 0.92, 0.48, 0.72],
 	"critical": [58, Color("fff4a0"), 1.20, 0.82, 0.46],
@@ -28,6 +42,19 @@ const NUMBER_STYLES: Dictionary = {
 	"lethal": [64, Color("ff9a70"), 1.30, 0.98, 0.60],
 }
 const ORIGINAL_CLASSES: Dictionary = {"shen": "swordsman", "lu": "knight", "tang": "archer", "wen": "cleric", "chi": "mage", "ruan": "rogue", "su": "knight", "ye": "archer", "pei": "knight", "qi": "oath"}
+const STORY_ACTORS: Dictionary = {"thomas": "civilian", "visa_officer": "civilian", "civilian_0": "civilian", "harbor_captain": "knight", "captain": "knight"}
+const STORY_CUES: Dictionary = {
+	"prologue": [Vector2i(3, 8), "粮册原件", "ledger"],
+	"pre1": [Vector2i(8, 4), "盐仓", "seals"],
+	"event1": [Vector2i(8, 4), "救济誓印　·　王室军粮印", "seals"],
+	"post1": [Vector2i(3, 8), "粮册夹页", "ledger"],
+	"event2": [Vector2i(10, 3), "税所回执", "ledger"],
+	"choice": [Vector2i(7, 9), "芦湾分洪闸", "ward"],
+	"post4": [Vector2i(10, 5), "保税库原件", "ledger"],
+	"pre5": [Vector2i(8, 2), "储灯阵", "ward"],
+	"event5": [Vector2i(8, 3), "焚档闸", "ward"],
+	"post5": [Vector2i(8, 3), "原账与印信", "ledger"],
+}
 
 var camera: Camera3D
 var _battle: Dictionary = {}
@@ -39,6 +66,7 @@ var _decor_root: Node3D
 var _fx_root: Node3D
 var _mark_root: Node3D
 var _objective_root: Node3D
+var _story_root: Node3D
 var _objective_key: String = ""
 var _floating_cards: Array[Dictionary] = []
 var _world: WorldEnvironment
@@ -60,6 +88,8 @@ var _pending_events: Array[Dictionary] = []
 var _selection: MeshInstance3D
 var _hover: MeshInstance3D
 var _trajectory_root: Node3D
+var _move_preview: MeshInstance3D
+var _range_texture: ImageTexture
 var _selected_id: String = ""
 var _hover_cell: Vector2i = Vector2i(-1, -1)
 var _focus: Vector3 = Vector3.ZERO
@@ -99,8 +129,13 @@ func _ensure_ready() -> void:
 	_unit_root = _root("Units")
 	_mark_root = _root("TacticalOverlays")
 	_objective_root = _root("Objectives")
+	_story_root = _root("StoryProps")
 	_fx_root = _root("Effects")
 	_trajectory_root = _root("Trajectory")
+	_move_preview = MeshInstance3D.new()
+	_move_preview.material_override = _material("move_preview", Color("fff0c9"), true)
+	_move_preview.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	add_child(_move_preview)
 	camera = Camera3D.new()
 	camera.name = "BattleCamera"
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -181,7 +216,8 @@ func _root(node_name: String) -> Node3D:
 func set_battle(b: Dictionary) -> void:
 	_ensure_ready()
 	_battle = b
-	for root_node: Node3D in [_terrain_root, _decor_root, _unit_root, _fx_root, _trajectory_root, _objective_root]:
+	_move_preview.mesh = null
+	for root_node: Node3D in [_terrain_root, _decor_root, _unit_root, _fx_root, _trajectory_root, _objective_root, _story_root]:
 		_clear(root_node)
 	for child: Node in _mark_root.get_children():
 		if child != _selection and child != _hover:
@@ -283,7 +319,7 @@ func sync(b: Dictionary) -> void:
 	else:
 		_selection.visible = false
 
-func highlight(cells: Dictionary) -> void:
+func highlight(cells: Dictionary, action: bool = false) -> void:
 	_ensure_ready()
 	for child: Node in _mark_root.get_children():
 		if child != _selection and child != _hover:
@@ -302,11 +338,38 @@ func highlight(cells: Dictionary) -> void:
 				z = int(parts[1])
 		if not _inside(x, z):
 			continue
-		var tint: Color = Color(0.23, 0.78, 0.83, 0.25)
+		var tint := Color(0.86,0.42,0.30,0.55) if action else Color(0.28,0.81,0.96,0.86)
 		if value is Dictionary and value.has("color") and value["color"] is Color:
 			tint = value["color"]
-		var plane: MeshInstance3D = _plane(_mark_root, Vector2(0.9, 0.9), _material("range_" + tint.to_html(), tint, true))
+		if _range_texture == null:
+			var mask := Image.create_empty(32,32,false,Image.FORMAT_RGBA8)
+			mask.fill(Color(1,1,1,0.24))
+			for edge: Rect2i in [Rect2i(0,0,32,1),Rect2i(0,31,32,1),Rect2i(0,1,1,30),Rect2i(31,1,1,30)]:
+				mask.fill_rect(edge,Color(1,1,1,0.82))
+			_range_texture = ImageTexture.create_from_image(mask)
+		var material := _material("range_" + tint.to_html(),tint,true)
+		material.albedo_texture = _range_texture
+		var plane: MeshInstance3D = _plane(_mark_root, Vector2(0.97, 0.97), material)
 		plane.position = Vector3(x, _height(x, z) + 0.022, z)
+
+func preview_move(unit: Dictionary, steps: Array) -> void:
+	_move_preview.mesh = null
+	if steps.is_empty():
+		return
+	var route := ImmediateMesh.new()
+	route.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var start: Vector3 = _unit_position(unit) + Vector3.UP * 0.055
+	for step: Dictionary in steps:
+		var finish := Vector3(step.x,_height(step.x,step.z)+0.055,step.z)
+		var side: Vector3 = (finish-start).cross(Vector3.UP).normalized() * 0.026
+		for vertex: Vector3 in [start-side,finish-side,finish+side,start-side,finish+side,start+side]:
+			route.surface_add_vertex(vertex)
+		start = finish
+	var tip: Vector3 = start + Vector3.UP * 0.01
+	for vertex: Vector3 in [tip+Vector3.FORWARD*0.16,tip+Vector3.RIGHT*0.16,tip+Vector3.BACK*0.16,tip+Vector3.FORWARD*0.16,tip+Vector3.BACK*0.16,tip+Vector3.LEFT*0.16]:
+		route.surface_add_vertex(vertex)
+	route.surface_end()
+	_move_preview.mesh = route
 
 func select_unit(u: Dictionary) -> void:
 	_ensure_ready()
@@ -423,7 +486,51 @@ func apply_settings(s: Dictionary) -> void:
 func set_settings(s: Dictionary) -> void:
 	apply_settings(s)
 
-func cinematic(char_id: String, emotion: String, index: int) -> void:
+func begin_story_scene(scene_id: String) -> void:
+	_ensure_ready()
+	_clear(_story_root)
+	_cinematic_active = true
+	_cinematic_until = _clock + 3600.0
+	_action_camera_until = 0.0
+	if not STORY_CUES.has(scene_id):
+		return
+	var cue: Array = STORY_CUES[scene_id]
+	var cell: Vector2i = cue[0]
+	if not _inside(cell.x,cell.y):
+		return
+	var stage := Node3D.new()
+	_story_root.add_child(stage)
+	stage.position = Vector3(cell.x, _height(cell.x,cell.y), cell.y)
+	var paper: StandardMaterial3D = _material("story_paper",Color("ebd4a1"))
+	var wax: StandardMaterial3D = _material("story_wax",Color("b34837"))
+	var light: StandardMaterial3D = _material("story_seal",Color("79d4d9"),true,0.5)
+	match str(cue[2]):
+		"ledger":
+			_box(stage,Vector3(0.76,0.47,0.55),_material("story_desk",Color("5d3e2d"))).position.y = 0.24
+			_box(stage,Vector3(0.53,0.045,0.38),paper).position.y = 0.49
+			_box(stage,Vector3(0.10,0.024,0.10),wax).position = Vector3(0.16,0.526,0.08)
+		"seals":
+			_box(stage,Vector3(0.64,0.48,0.54),paper).position.y = 0.24
+			_box(stage,Vector3(0.13,0.03,0.13),wax).position = Vector3(-0.17,0.50,0.06)
+			_box(stage,Vector3(0.13,0.03,0.13),light).position = Vector3(0.17,0.50,0.06)
+		"ward":
+			_ring(stage,0.46,Color("f3a05e"),0.04).position.y = 0.09
+			_box(stage,Vector3(0.42,0.66,0.42),wax).position.y = 0.33
+			_sphere(stage,0.15,light).position.y = 0.72
+	var caption := Label3D.new()
+	caption.text = cue[1]
+	caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	caption.font = _font
+	caption.font_size = 33
+	caption.pixel_size = 0.008
+	caption.outline_size = 8
+	caption.modulate = Color("ffe2a1")
+	caption.position.y = 1.18
+	stage.add_child(caption)
+	focus_tile(cell.x,cell.y)
+	_zoom_target = 9.2
+
+func cinematic(char_id: String, emotion: String, index: int, stage_movement: bool = true) -> void:
 	_ensure_ready()
 	if char_id.is_empty() or _battle.is_empty():
 		return
@@ -443,6 +550,11 @@ func cinematic(char_id: String, emotion: String, index: int) -> void:
 		return
 	var speaker: Dictionary = _units[speaker_id]
 	var node: Node3D = speaker["node"]
+	if not stage_movement:
+		_focus_target = node.position + Vector3.UP * 0.35
+		_zoom_target = 10.5
+		_last_speaker = speaker_id
+		return
 	var partner_id: String = _last_speaker if _last_speaker != speaker_id and _units.has(_last_speaker) else ""
 	if partner_id.is_empty():
 		for raw_id: Variant in _units:
@@ -479,7 +591,7 @@ func cinematic(char_id: String, emotion: String, index: int) -> void:
 	_last_speaker = speaker_id
 
 func _add_story_actor(char_id: String, index: int) -> String:
-	if not ORIGINAL_CLASSES.has(char_id):
+	if not ORIGINAL_CLASSES.has(char_id) and not STORY_ACTORS.has(char_id):
 		return ""
 	var map: Dictionary = _battle.get("map", {})
 	var w: int = int(map.get("width", 12))
@@ -489,8 +601,14 @@ func _add_story_actor(char_id: String, index: int) -> String:
 	var anchor: Vector3 = _focus_target
 	if _units.has(_last_speaker):
 		anchor = _units[_last_speaker]["target"]
+	var prop_cell := Vector2i(-1,-1)
+	if _story_root.get_child_count()>0:
+		var prop: Node3D = _story_root.get_child(0)
+		prop_cell = Vector2i(roundi(prop.position.x),roundi(prop.position.z))
 	for z: int in range(d):
 		for x: int in range(w):
+			if Vector2i(x,z)==prop_cell:
+				continue
 			var tile: Dictionary = map.tiles[x + z * w]
 			if bool(tile.get("obstacle", false)) or str(tile.get("type", "")) == "deep":
 				continue
@@ -510,7 +628,9 @@ func _add_story_actor(char_id: String, index: int) -> String:
 	if best.x < 0:
 		return ""
 	var id: String = "story_" + char_id
-	var actor: Dictionary = {"id": id, "char_id": char_id, "class_id": ORIGINAL_CLASSES[char_id], "team": "neutral", "x": best.x, "z": best.y, "facing": posmod(index, 4), "hp": 1, "max_hp": 1, "down": 0}
+	var appearance: String = STORY_ACTORS.get(char_id,char_id)
+	var class_id: String = ORIGINAL_CLASSES.get(char_id,"cleric" if appearance=="civilian" else "knight")
+	var actor: Dictionary = {"id": id, "char_id": char_id, "sprite_id": appearance, "class_id": class_id, "team": "neutral", "x": best.x, "z": best.y, "facing": posmod(index, 4), "hp": 1, "max_hp": 1, "down": 0}
 	var entry: Dictionary = _make_unit(actor)
 	entry["temporary"] = true
 	_units[id] = entry
@@ -520,6 +640,7 @@ func _add_story_actor(char_id: String, index: int) -> String:
 	return id
 
 func end_cinematic() -> void:
+	_clear(_story_root)
 	_cinematic_active = false
 	_cinematic_until = 0.0
 	_last_speaker = ""
@@ -530,12 +651,10 @@ func _process(delta: float) -> void:
 	if not _ready_done:
 		return
 	_update_camera(minf(delta, 0.1))
-	for sprite: Sprite3D in _impact_flashes.keys():
-		if not is_instance_valid(sprite):
-			_impact_flashes.erase(sprite)
-		elif _camera_clock >= float(_impact_flashes[sprite]):
-			sprite.material_override = null
-			_impact_flashes.erase(sprite)
+	for material: StandardMaterial3D in _impact_flashes.keys():
+		if _camera_clock >= float(_impact_flashes[material]):
+			material.emission_energy_multiplier = 0.0
+			_impact_flashes.erase(material)
 	if not _battle.is_empty():
 		_update_hover()
 	var stopped: float = minf(delta, _hitstop)
@@ -665,23 +784,70 @@ func _step_unit(entry: Dictionary, node: Node3D, dt: float) -> bool:
 	return true
 
 func _set_actor_frame(entry: Dictionary, state: String, facing: int, frame: int) -> void:
-	var row: int = posmod(facing - int(round((_yaw - PI * 0.25) / (PI * 0.5))), 4)
-	var sprite: Sprite3D = entry["sprite"]
-	sprite.frame = row * 24 + int(STATES.get(state, 0)) + frame
+	var row: int = posmod(facing + int(round((_yaw - PI * 0.25) / (PI * 0.5))), 4)
+	entry["screen_row"] = row
+	var sprite: MeshInstance3D = entry["sprite"]
+	var material: StandardMaterial3D = sprite.material_override
+	if bool(entry.get("chibi_mode", false)):
+		var cols: int = int(entry.get("chibi_cols", 4))
+		var dir_textures: Dictionary = entry.get("chibi_dir_textures", {})
+		if not dir_textures.is_empty():
+			var dir_keys: Array[String] = ["n", "e", "s", "w"]
+			var key: String = dir_keys[row]
+			var tex: Texture2D = dir_textures.get(key, dir_textures.get("s", null))
+			var flip_x: bool = false
+			if tex == null and key == "w" and dir_textures.has("e"):
+				tex = dir_textures["e"]
+				flip_x = true
+			if tex != null and material.albedo_texture != tex:
+				material.albedo_texture = tex
+			material.uv1_scale = Vector3(-1.0 if flip_x else 1.0, 1.0, 1.0)
+			material.uv1_offset = Vector3(1.0 if flip_x else 0.0, 0.0, 0.0)
+		else:
+			var col: int = row
+			var flip_x: bool = false
+			if cols == 3 and row == 3:
+				col = 1
+				flip_x = true
+			elif cols == 1:
+				col = 0
+			var step_u: float = 1.0 / float(maxi(1, cols))
+			material.uv1_scale = Vector3(-step_u if flip_x else step_u, 1.0, 1.0)
+			material.uv1_offset = Vector3((float(col) + (1.0 if flip_x else 0.0)) * step_u, 0.0, 0.0)
+		return
+	material.uv1_scale = Vector3(1.0 / 24.0, 1.0 / 4.0, 1.0)
+	material.uv1_offset = Vector3(float(int(STATES.get(state, 0)) + frame) / 24.0, float(row) / 4.0, 0.0)
 
 func _apply_actor_pose(entry: Dictionary, walking: bool = false) -> void:
 	var progress: float = clampf((_clock - float(entry.get("reaction_at", -1.0))) / REACTION_TIME, 0.0, 1.0)
 	var dodge: bool = bool(entry.get("dodging", false))
 	var intensity: float = 1.0 - progress
 	var rebound: float = cos(progress * TAU) * intensity * intensity
-	var sprite: Sprite3D = entry["sprite"]
+	var sprite: MeshInstance3D = entry["sprite"]
+	var material: StandardMaterial3D = sprite.material_override
+	var chibi: bool = bool(entry.get("chibi_mode", false))
+	var down: bool = int(entry["data"].get("hp", 1)) <= 0 and not bool(entry.get("awaiting_down", false))
 	var tint := Color("a8a8a8") if dodge else Color("ff7777")
-	sprite.modulate = Color.WHITE.lerp(tint, maxf(0.0, 1.0 - progress * 4.0))
+	var base_color := Color(0.55, 0.55, 0.62, 1.0) if (chibi and down) else Color.WHITE
+	material.albedo_color = base_color.lerp(tint, maxf(0.0, 1.0 - progress * 4.0))
 	sprite.scale = Vector3.ONE if dodge else Vector3(1.0 + rebound * 0.12, 1.0 - rebound * 0.13, 1.0)
 	var angle: float = float(entry["facing_angle"])
-	sprite.scale.x *= 1.0 - absf(sin(angle * 2.0)) * 0.14
+	if chibi:
+		if not down:
+			var breath: float = sin(_clock * 3.8 + float(entry.get("anim_phase", 0.0)))
+			sprite.scale.x *= 1.0 - breath * 0.028
+			sprite.scale.y *= 1.0 + breath * 0.036
+		else:
+			sprite.scale = Vector3(1.08, 0.72, 1.0)
+	else:
+		sprite.scale.x *= 1.0 - absf(sin(angle * 2.0)) * 0.14
 	var land: float = clampf((_clock - float(entry.get("land_at", -1.0))) / 0.14, 0.0, 1.0)
 	var offset := Vector3.DOWN * sin(land * PI) * 0.065
+	if chibi and walking and not down:
+		var hop: float = absf(sin(_clock * 12.5))
+		offset.y += hop * 0.14
+		sprite.scale.y *= 1.0 + hop * 0.08
+		sprite.scale.x *= 1.0 - hop * 0.05
 	if dodge and intensity > 0.0:
 		var sidestep: Vector3 = entry["dodge_offset"]
 		offset += sidestep * intensity
@@ -697,12 +863,76 @@ func _apply_actor_pose(entry: Dictionary, walking: bool = false) -> void:
 			offset += direction * lerpf(-0.15, float(entry["lunge"]), smoothstep(0.0, 0.35, release)) * (1.0 - release)
 			if release >= 1.0:
 				entry.erase("windup_end")
-	sprite.position = offset
+	var half_h: float = (CHIBI_SIZE.y * 0.5) if chibi else ACTOR_HALF_HEIGHT
+	sprite.position = Vector3.UP * half_h * sprite.scale.y + offset
+	_apply_weapon_pose(entry, walking, down, offset)
 	var fallback: Node3D = entry["fallback"]
 	fallback.rotation.y = -angle
 	fallback.position = offset + Vector3.UP * (absf(sin(_clock * 9.0)) * 0.04 if walking else 0.0)
 	if progress >= 1.0:
 		entry.erase("reaction_at")
+
+func _apply_weapon_pose(entry: Dictionary, walking: bool, down: bool, body_offset: Vector3) -> void:
+	var pivot: Node3D = entry.get("weapon_pivot")
+	var w_sprite: MeshInstance3D = entry.get("weapon_sprite")
+	if pivot == null or w_sprite == null:
+		return
+	var has_weapon_tex: bool = bool(entry.get("has_weapon_tex", false))
+	var chibi: bool = bool(entry.get("chibi_mode", false))
+	pivot.visible = chibi and has_weapon_tex and not down
+	if not pivot.visible:
+		return
+	pivot.rotation = camera.rotation
+	var row: int = int(entry.get("screen_row", 2))
+	var side_sign: float = -1.0 if (row == 2 or row == 3) else 1.0
+	var is_back: bool = (row == 0 or row == 3)
+	var attacking: bool = (str(entry.get("state", "idle")) == "attack" or str(entry.get("state", "idle")) == "cast") and float(entry.get("anim_until", 0.0)) > _clock
+	var depth_bias: float = 0.22 if attacking else (-0.08 if is_back else 0.12)
+	var bob: float = sin(_clock * (12.5 if walking else 3.8) + float(entry.get("anim_phase", 0.0))) * (0.045 if walking else 0.02)
+	var local_offset := Vector3((0.24 if is_back else 0.27) * side_sign, 0.22 + bob, depth_bias)
+	var weapon_kind: String = str(entry.get("weapon_kind", "sword"))
+	var swing_z: float = (-0.18 if weapon_kind == "bow" else -0.36) * side_sign
+	var state: String = str(entry.get("state", "idle"))
+	var w_mat: StandardMaterial3D = w_sprite.material_override
+	w_mat.uv1_scale = Vector3(-1.0 if side_sign < 0.0 else 1.0, 1.0, 1.0)
+	w_mat.uv1_offset = Vector3(1.0 if side_sign < 0.0 else 0.0, 0.0, 0.0)
+	if attacking:
+		var t_start: float = float(entry.get("weapon_anim_start", _clock - 0.1))
+		var t_hit: float = float(entry.get("weapon_anim_hit", t_start + 0.18))
+		var t_end: float = maxf(t_hit + 0.22, float(entry.get("anim_until", t_hit + 0.22)))
+		if _clock < t_hit:
+			var p: float = clampf((_clock - t_start) / maxf(0.01, t_hit - t_start), 0.0, 1.0)
+			if weapon_kind == "spear":
+				local_offset += Vector3(-0.18 * side_sign * p, 0.06 * p, 0.05)
+				swing_z = -PI * 0.45 * side_sign
+			elif weapon_kind == "bow":
+				local_offset += Vector3(0.10 * side_sign * p, 0.10 * p, 0.08)
+				swing_z = (-0.12 + sin(_clock * 45.0) * 0.03) * side_sign
+			elif weapon_kind == "staff" or state == "cast":
+				local_offset += Vector3(0.0, 0.28 * p, 0.08)
+				swing_z = sin(p * PI) * 0.35 * side_sign
+			else:
+				local_offset += Vector3(-0.08 * side_sign * p, 0.18 * p, 0.08)
+				swing_z = lerpf(-0.22, 1.15, p) * side_sign
+		else:
+			var r: float = clampf((_clock - t_hit) / maxf(0.01, t_end - t_hit), 0.0, 1.0)
+			var snap: float = smoothstep(0.0, 0.32, r)
+			var recover: float = smoothstep(0.55, 1.0, r)
+			if weapon_kind == "spear":
+				var thrust: float = lerpf(-0.18, 0.56, snap) * (1.0 - recover)
+				local_offset += Vector3(thrust * side_sign, 0.04, 0.12)
+				swing_z = -PI * 0.48 * side_sign
+			elif weapon_kind == "bow":
+				local_offset += Vector3(lerpf(0.10, -0.05, snap) * side_sign, 0.08 * (1.0 - recover), 0.10)
+				swing_z = lerpf(-0.12, 0.24, snap) * (1.0 - recover) * side_sign
+			elif weapon_kind == "staff" or state == "cast":
+				local_offset += Vector3(0.0, 0.28 * (1.0 - recover), 0.10)
+				swing_z = lerpf(0.35, -0.45, snap) * (1.0 - recover) * side_sign
+			else:
+				swing_z = lerpf(1.15, -1.75, snap) * (1.0 - recover * 0.75) * side_sign
+				local_offset += Vector3(0.18 * side_sign * sin(snap * PI), 0.06, 0.14)
+	pivot.position = body_offset + camera.basis * local_offset
+	w_sprite.rotation.z = swing_z
 
 func _make_unit(u: Dictionary) -> Dictionary:
 	var node: Node3D = Node3D.new()
@@ -712,19 +942,44 @@ func _make_unit(u: Dictionary) -> Dictionary:
 	var tint: Color = TEAM_COLORS.get(str(u.get("team", "enemy")), Color.WHITE)
 	var ring: MeshInstance3D = _ring(node, 0.31, tint, 0.027)
 	ring.position.y = 0.027
-	var sprite: Sprite3D = Sprite3D.new()
+	var sprite := MeshInstance3D.new()
 	sprite.name = "PixelActor"
-	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sprite.pixel_size = 0.027
-	sprite.hframes = 24
-	sprite.vframes = 4
-	sprite.offset = Vector2(0, 24)
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sprite.alpha_scissor_threshold = 0.45
-	sprite.shaded = true
+	var actor_mesh := QuadMesh.new()
+	actor_mesh.size = Vector2(32, 48) * 0.027
+	sprite.mesh = actor_mesh
+	sprite.position.y = ACTOR_HALF_HEIGHT
+	var actor_material := StandardMaterial3D.new()
+	actor_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	actor_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	actor_material.billboard_keep_scale = true
+	actor_material.emission_enabled = true
+	actor_material.emission = Color.WHITE
+	actor_material.emission_energy_multiplier = 0.0
+	actor_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	actor_material.alpha_scissor_threshold = 0.45
+	actor_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	actor_material.uv1_scale = Vector3(1.0 / 24.0, 1.0 / 4.0, 1.0)
+	sprite.material_override = actor_material
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	node.add_child(sprite)
+	var weapon_pivot := Node3D.new()
+	weapon_pivot.name = "WeaponPivot"
+	weapon_pivot.visible = false
+	node.add_child(weapon_pivot)
+	var weapon_sprite := MeshInstance3D.new()
+	weapon_sprite.name = "WeaponSprite"
+	var weapon_mesh := QuadMesh.new()
+	weapon_mesh.size = WEAPON_SIZE
+	weapon_mesh.center_offset = Vector3(0.0, WEAPON_PIVOT_OFFSET_Y, 0.0)
+	weapon_sprite.mesh = weapon_mesh
+	var weapon_mat := StandardMaterial3D.new()
+	weapon_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	weapon_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	weapon_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	weapon_mat.alpha_scissor_threshold = 0.45
+	weapon_sprite.material_override = weapon_mat
+	weapon_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	weapon_pivot.add_child(weapon_sprite)
 	var fallback: Node3D = Node3D.new()
 	node.add_child(fallback)
 	var body: MeshInstance3D = _box(fallback, Vector3(0.27, 0.47, 0.2), _material("coat_" + str(u.get("team", "enemy")), tint.darkened(0.3)))
@@ -734,7 +989,7 @@ func _make_unit(u: Dictionary) -> Dictionary:
 	var hair: MeshInstance3D = _box(fallback, Vector3(0.25, 0.09, 0.25), _material("hair", Color("283444")))
 	hair.position.y = 0.94
 	var health: Node3D = Node3D.new()
-	health.position.y = 1.46
+	health.position.y = 1.24
 	node.add_child(health)
 	var bg: MeshInstance3D = _quad(health, Vector2(0.63, 0.075), _material("hp_bg", Color("17232c"), true))
 	var fill: MeshInstance3D = _quad(health, Vector2(0.57, 0.037), _material("hp_" + str(u.get("team", "enemy")), tint, true))
@@ -751,21 +1006,85 @@ func _make_unit(u: Dictionary) -> Dictionary:
 	if _font != null:
 		tag.font = _font
 	node.add_child(tag)
-	return {"node": node, "sprite": sprite, "fallback": fallback, "health": health, "fill": fill, "ring": ring, "tag": tag, "data": u.duplicate(true), "target": node.position, "state": "idle", "anim_until": 0.0, "texture_path": "", "facing_angle": int(u.get("facing", 2)) * PI * 0.5}
+	return {"node": node, "sprite": sprite, "weapon_pivot": weapon_pivot, "weapon_sprite": weapon_sprite, "fallback": fallback, "health": health, "fill": fill, "ring": ring, "tag": tag, "data": u.duplicate(true), "target": node.position, "state": "idle", "anim_until": 0.0, "texture_path": "", "weapon_texture_path": "", "chibi_mode": false, "chibi_cols": 4, "chibi_dir_textures": {}, "has_weapon_tex": false, "weapon_kind": "sword", "screen_row": 2, "anim_phase": float(hash(str(u.get("id", ""))) % 100) * 0.0628, "facing_angle": int(u.get("facing", 2)) * PI * 0.5}
+
+func _resolve_weapon_kind(u: Dictionary) -> String:
+	var equip: Dictionary = u.get("equipment", {})
+	var weapon_id: String = str(equip.get("weapon", ""))
+	if not weapon_id.is_empty() and GameData.ITEMS.has(weapon_id):
+		var kind: String = str(GameData.ITEMS[weapon_id].get("kind", ""))
+		if not kind.is_empty():
+			return kind
+	return str(CLASS_DEFAULT_WEAPON.get(str(u.get("class_id", "swordsman")), "sword"))
 
 func _refresh_unit(entry: Dictionary, u: Dictionary) -> void:
-	var sprite: Sprite3D = entry["sprite"]
+	var sprite: MeshInstance3D = entry["sprite"]
 	var char_id: String = str(u.get("char_id", ""))
 	var class_id: String = str(u.get("class_id", "swordsman"))
 	var use_character: bool = not char_id.is_empty() and str(ORIGINAL_CLASSES.get(char_id, class_id)) == class_id
-	var path: String = "res://assets/sprites/" + (char_id if use_character else class_id) + ".png"
-	var tex: Texture2D = _texture(path)
-	if tex == null:
-		path = "res://assets/sprites/" + class_id + ".png"
+	var appearance: String = str(u.get("sprite_id",char_id if use_character else class_id))
+	var chibi_dir_textures: Dictionary = {}
+	for d: String in ["n", "e", "s", "w"]:
+		var dpath: String = "res://assets/chibi/%s_%s.png" % [appearance, d]
+		var dtex: Texture2D = _texture(dpath)
+		if dtex != null:
+			chibi_dir_textures[d] = dtex
+	var chibi_sheet_path: String = "res://assets/chibi/%s.png" % appearance
+	var chibi_sheet: Texture2D = _texture(chibi_sheet_path) if chibi_dir_textures.is_empty() else null
+	var use_chibi: bool = not chibi_dir_textures.is_empty() or chibi_sheet != null
+	var path: String = ""
+	var tex: Texture2D = null
+	if use_chibi:
+		entry["chibi_mode"] = true
+		entry["chibi_dir_textures"] = chibi_dir_textures
+		var actor_mesh: QuadMesh = sprite.mesh
+		if actor_mesh.size != CHIBI_SIZE:
+			actor_mesh.size = CHIBI_SIZE
+		if chibi_sheet != null:
+			path = chibi_sheet_path
+			tex = chibi_sheet
+			var w: int = tex.get_width()
+			var h: int = maxi(1, tex.get_height())
+			entry["chibi_cols"] = 4 if (w % 4 == 0 and w >= h * 2) else (3 if (w % 3 == 0 and w >= h * 2) else 1)
+		else:
+			path = "chibi_dir:" + appearance
+			tex = chibi_dir_textures.get("s", chibi_dir_textures.values()[0])
+		var actor_mat: StandardMaterial3D = sprite.material_override
+		actor_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	else:
+		entry["chibi_mode"] = false
+		entry["chibi_dir_textures"] = {}
+		var actor_mesh: QuadMesh = sprite.mesh
+		var legacy_size := Vector2(32, 48) * 0.027
+		if actor_mesh.size != legacy_size:
+			actor_mesh.size = legacy_size
+		path = "res://assets/sprites/" + appearance + ".png"
 		tex = _texture(path)
-	if tex != null and (sprite.texture == null or str(entry["texture_path"]) != path):
-		sprite.texture = tex
+		if tex == null:
+			path = "res://assets/sprites/" + class_id + ".png"
+			tex = _texture(path)
+		var actor_mat: StandardMaterial3D = sprite.material_override
+		actor_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if tex != null and str(entry["texture_path"]) != path:
+		var actor_material: StandardMaterial3D = sprite.material_override
+		actor_material.albedo_texture = tex
 		entry["texture_path"] = path
+	var weapon_kind: String = _resolve_weapon_kind(u)
+	entry["weapon_kind"] = weapon_kind
+	var equip: Dictionary = u.get("equipment", {})
+	var weapon_id: String = str(equip.get("weapon", ""))
+	var w_path: String = "res://assets/weapons/%s.png" % weapon_id if not weapon_id.is_empty() else ""
+	var w_tex: Texture2D = _texture(w_path) if not w_path.is_empty() else null
+	if w_tex == null:
+		w_path = "res://assets/weapons/%s.png" % weapon_kind
+		w_tex = _texture(w_path)
+	entry["has_weapon_tex"] = w_tex != null
+	if w_tex != null and str(entry.get("weapon_texture_path", "")) != w_path:
+		var w_sprite: MeshInstance3D = entry["weapon_sprite"]
+		var w_mat: StandardMaterial3D = w_sprite.material_override
+		w_mat.albedo_texture = w_tex
+		w_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		entry["weapon_texture_path"] = w_path
 	sprite.visible = tex != null
 	var fallback: Node3D = entry["fallback"]
 	fallback.visible = tex == null
@@ -1101,9 +1420,11 @@ func _begin_windup(event: Dictionary, actor: Dictionary, target: Dictionary) -> 
 	actor["action_direction"] = direction
 	actor["windup_start"] = _clock
 	actor["windup_end"] = _clock + float(event["duration"])
+	actor["weapon_anim_start"] = _clock
+	actor["weapon_anim_hit"] = actor["windup_end"]
 	actor["lunge"] = 0.20 if pose == "attack" and int(Core.stats(actor["data"]).range) == 1 else 0.06
 	actor["state"] = pose
-	actor["anim_until"] = actor["windup_end"]
+	actor["anim_until"] = actor["windup_end"] + 0.28
 
 func _play_event(event: Dictionary) -> void:
 	var kind: String = str(event.get("type", "hit"))
@@ -1144,7 +1465,7 @@ func _play_event(event: Dictionary) -> void:
 	ring.position = pos + Vector3.UP * 0.09
 	_effects.append({"node": ring, "age": 0.0, "life": 0.7, "mode": "ring"})
 	if kind == "attack" and not entry.is_empty() and Core.stats(entry["data"]).range > 1:
-		var start: Vector3 = entry["sprite"].global_position + Vector3.UP * (ACTOR_HALF_HEIGHT + 0.18)
+		var start: Vector3 = entry["sprite"].global_position + Vector3.UP * 0.18
 		var projectile: MeshInstance3D = _sphere(_fx_root, 0.055, _material("projectile_" + color.to_html(), color, true, 2.0))
 		projectile.position = start
 		_effects.append({"node": projectile, "age": 0.0, "life": ATTACK_BEAT, "mode": "projectile", "from": start, "to": pos + Vector3.UP * 0.6})
@@ -1242,7 +1563,10 @@ func _play_impact(event: Dictionary, actor: Dictionary, target: Dictionary) -> v
 		_shake = maxf(_shake, minf(0.035 + ratio * 0.28 + emphasis, 0.43))
 		_shake_direction = direction * 0.65
 		if critical or lethal:
-			_flash_actor(target["sprite"], 1.65 if critical else 1.0)
+			var sprite: MeshInstance3D = target["sprite"]
+			var material: StandardMaterial3D = sprite.material_override
+			material.emission_energy_multiplier = 1.65 if critical else 1.0
+			_impact_flashes[material] = _camera_clock + 0.045
 		if not _cinematic_active and (lethal or bool(target["data"].get("boss", false))):
 			_action_camera_focus = pos + Vector3.UP * 0.45
 			_action_camera_strength = 0.88 if lethal else 0.66
@@ -1251,23 +1575,6 @@ func _play_impact(event: Dictionary, actor: Dictionary, target: Dictionary) -> v
 		target["anim_until"] = _clock + 0.32
 		_set_actor_frame(target, "hit", roundi(float(target["facing_angle"]) / (PI * 0.5)), 0)
 	_apply_actor_pose(target)
-
-func _flash_actor(sprite: Sprite3D, energy: float) -> void:
-	if not sprite.visible:
-		return
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = sprite.texture
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.billboard_keep_scale = true
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.alpha_scissor_threshold = sprite.alpha_scissor_threshold
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.emission_enabled = true
-	material.emission = Color.WHITE
-	material.emission_energy_multiplier = energy
-	sprite.material_override = material
-	_impact_flashes[sprite] = _camera_clock + 0.045
 
 func _process_effects(dt: float) -> void:
 	for i: int in range(_effects.size() - 1, -1, -1):
@@ -1506,13 +1813,10 @@ func _retire(node: Node) -> void:
 
 func _dispose_after_render(node: Node) -> void:
 	for frame: int in range(3):
-		if DisplayServer.get_name() == "headless":
-			await get_tree().process_frame
-		else:
-			await RenderingServer.frame_post_draw
+		await get_tree().process_frame
 	if is_instance_valid(node) and _retired_nodes.has(node):
 		_retired_nodes.erase(node)
-		node.free()
+		node.queue_free()
 
 func shutdown() -> void:
 	if _shutting_down:

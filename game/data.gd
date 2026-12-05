@@ -22,22 +22,23 @@ const CLASSES: Dictionary = {
 	"mage": {"name":"元素师","base":{"str":5,"vit":7,"int":16,"spi":13,"dex":9,"agi":9},"growth":{"str":1,"vit":1,"int":3,"spi":2,"dex":1,"agi":1},"move":3,"jump":2,"delay":4,"skills":["flame_ring","frost_tide","wind_blade","earth_spike"],"weapons":["staff"],"armors":["cloth"],"passive":"focus"},
 	"cleric": {"name":"神官","base":{"str":6,"vit":10,"int":11,"spi":16,"dex":8,"agi":8},"growth":{"str":1,"vit":2,"int":2,"spi":3,"dex":1,"agi":1},"move":3,"jump":1,"delay":5,"skills":["heal","holy_light","resurrect","blessing"],"weapons":["staff"],"armors":["cloth","light"],"passive":"mercy"},
 	"rogue": {"name":"游侠盗贼","base":{"str":10,"vit":8,"int":7,"spi":8,"dex":14,"agi":16},"growth":{"str":2,"vit":1,"int":1,"spi":1,"dex":2,"agi":3},"move":5,"jump":3,"delay":-10,"skills":["backstab","poison_blade","quick_step","throw_blade"],"weapons":["dagger","bow"],"armors":["light"],"passive":"shadow"},
-	"oath": {"name":"誓卫","base":{"str":14,"vit":17,"int":8,"spi":14,"dex":10,"agi":8},"growth":{"str":2,"vit":3,"int":1,"spi":2,"dex":1,"agi":1},"move":4,"jump":2,"delay":8,"skills":["judgment","holy_wall","light_spear","oath_revive"],"weapons":["spear","sword"],"armors":["heavy"],"passive":"unyielding"},
+	"oath": {"name":"誓卫骑士","base":{"str":14,"vit":17,"int":8,"spi":14,"dex":10,"agi":8},"growth":{"str":2,"vit":3,"int":1,"spi":2,"dex":1,"agi":1},"move":4,"jump":2,"delay":8,"skills":["judgment","holy_wall","light_spear","oath_revive"],"weapons":["spear","sword"],"armors":["heavy"],"passive":"unyielding"},
 	"star": {"name":"逐星者","base":{"str":12,"vit":10,"int":14,"spi":12,"dex":16,"agi":15},"growth":{"str":2,"vit":1,"int":2,"spi":2,"dex":3,"agi":2},"move":5,"jump":3,"delay":-6,"skills":["starfall","cloud_pierce","wind_walk","moon_spring"],"weapons":["bow","staff"],"armors":["light","cloth"],"passive":"star_sight"}
 }
 const PASSIVE_NAMES: Dictionary = {"counter": "反击：近战反伤20%", "armor": "坚甲：承伤-10%", "eagle_eye": "鹰眼：弓射程+1", "focus": "聚能：每行动额外回复2MP", "mercy": "慈悲：治疗+15%", "shadow": "暗行：背击伤害再+15%", "unyielding": "不屈：低于30%HP承伤-20%", "star_sight": "星视：忽略森林回避一半"}
 const CHARACTERS: Dictionary = {
-	"shen":{"name":"沈烬","class_id":"swordsman","element":"fire","alignment":"neutral","age":22,"bio":"港口抄录员，追查粮册上消失的村庄。","bonus":{"str":2,"dex":1}},
-	"lu":{"name":"陆岑","class_id":"knight","element":"earth","alignment":"order","age":28,"bio":"石庭旧卫，相信秩序可以阻止饥荒。","bonus":{"vit":2,"spi":1}},
-	"tang":{"name":"唐苇","class_id":"archer","element":"wind","alignment":"chaos","age":24,"bio":"苇民弓手，不愿再见村庄被征粮。","bonus":{"dex":2,"agi":1}},
-	"wen":{"name":"闻笙","class_id":"cleric","element":"light","alignment":"neutral","age":31,"bio":"流亡神官，救济并不等于赦免。","bonus":{"spi":2,"vit":1}},
-	"chi":{"name":"迟墨","class_id":"mage","element":"water","alignment":"neutral","age":26,"bio":"测绘师，追问被改过的水道图。","bonus":{"int":2,"spi":1}},
-	"ruan":{"name":"阮渡","class_id":"rogue","element":"wind","alignment":"chaos","age":23,"bio":"被征召的苇民，为扣押的亲人服役。","bonus":{"agi":2,"dex":1}},
-	"su":{"name":"苏衡","class_id":"knight","element":"earth","alignment":"order","age":35,"bio":"粮运官，愿意承担封闸的死者。","bonus":{"vit":2,"str":1}},
-	"ye":{"name":"叶芷","class_id":"archer","element":"wind","alignment":"chaos","age":29,"bio":"舟队领航，救村也要面对城市的饥民。","bonus":{"dex":2,"int":1}},
-	"pei":{"name":"裴铎","class_id":"knight","element":"earth","alignment":"order","age":46,"bio":"峡谷守将，守粮也是守部下的口粮。","bonus":{"vit":2}},
-	"qi":{"name":"祁衡","class_id":"oath","element":"light","alignment":"order","age":54,"bio":"圣灯院摄政，把人命算成可预测的账目。","bonus":{"spi":3,"int":3}}
+	"shen":{"name":"艾伦","full_name":"艾伦·阿什福德","class_id":"swordsman","element":"fire","alignment":"neutral","age":22,"bio":"暮港剑士，由抄录员托马斯养大，护送粮册原件离开港口。","bonus":{"str":2,"dex":1}},
+	"lu":{"name":"罗兰","full_name":"罗兰·格雷沃德","class_id":"knight","element":"earth","alignment":"order","age":28,"bio":"石庭旧军骑士，曾押运军粮，相信秩序可以阻止饥荒。","bonus":{"vit":2,"spi":1}},
+	"tang":{"name":"莉娅","full_name":"莉娅·里德","class_id":"archer","element":"wind","alignment":"chaos","age":24,"bio":"芦湾同盟弓手，追查弟弟死后仍被登记领取的救济粮。","bonus":{"dex":2,"agi":1}},
+	"wen":{"name":"伊莱亚斯","full_name":"伊莱亚斯·维尔","class_id":"cleric","element":"light","alignment":"neutral","age":31,"bio":"圣灯教廷流亡神官，见过死者的债如何转给活人。","bonus":{"spi":2,"vit":1}},
+	"chi":{"name":"塞德里克","full_name":"塞德里克·维恩","class_id":"mage","element":"water","alignment":"neutral","age":26,"bio":"旧税所测算员，测过断碑峡的地脉与芦湾的闸口。","bonus":{"int":2,"spi":1}},
+	"ruan":{"name":"芬恩","full_name":"芬恩·洛克","class_id":"rogue","element":"wind","alignment":"chaos","age":23,"bio":"靠开锁和偷渡糊口，为了姐姐的药债替教廷看守欠债的人。","bonus":{"agi":2,"dex":1}},
+	"su":{"name":"阿尔德里克","full_name":"阿尔德里克·霍桑","class_id":"knight","element":"earth","alignment":"order","age":35,"bio":"粮运官，主张封闸保粮，愿意为东村的损失作证。","bonus":{"vit":2,"str":1}},
+	"ye":{"name":"希尔维娅","full_name":"希尔维娅·阿什伍德","class_id":"archer","element":"wind","alignment":"chaos","age":29,"bio":"舟队领航，主张放弃主槽粮运，为东岸乡民争取撤离时间。","bonus":{"dex":2,"int":1}},
+	"pei":{"name":"赫伯特","full_name":"赫伯特·铁沃德","class_id":"knight","element":"earth","alignment":"order","age":46,"bio":"石庭旧军将领，先守断碑峡，后率伤兵退向霜阶堡。","bonus":{"vit":2}},
+	"qi":{"name":"奥雷利乌斯","full_name":"奥雷利乌斯·瓦伦","class_id":"oath","element":"light","alignment":"order","age":54,"bio":"兼掌圣灯教廷和摄政文书，以救济灯、粮仓和债誓维持统治。","bonus":{"spi":3,"int":3}}
 }
+const VILLAGER_NAMES: Array[String] = ["玛莎大婶", "哈罗德", "托比"]
 const SKILLS: Dictionary = {
 	"attack":{"name":"普通攻击","mp":0,"range":1,"power":1.0,"type":"physical","element":"weapon"},
 	"persuade":{"name":"说服","mp":0,"range":2,"power":0,"type":"persuade","element":"none"},
@@ -61,7 +62,7 @@ const SKILLS: Dictionary = {
 	"earth_spike":{"name":"地刺","mp":9,"range":4,"power":35,"type":"magic","element":"earth","effect":"stun","los":false},
 	"heal":{"name":"治愈","mp":5,"range":4,"power":35,"type":"heal","element":"light"},
 	"holy_light":{"name":"圣光","mp":7,"range":4,"power":29,"type":"magic","element":"light","los":true},
-	"resurrect":{"name":"复生","mp":12,"range":3,"power":0.35,"type":"revive","element":"light"},
+	"resurrect":{"name":"圣灯唤醒","mp":12,"range":3,"power":0.35,"type":"revive","element":"light"},
 	"blessing":{"name":"祝福","mp":6,"range":3,"power":0,"type":"buff","element":"light","effect":"haste"},
 	"backstab":{"name":"背刺","mp":5,"range":1,"power":1.4,"type":"physical","element":"weapon"},
 	"poison_blade":{"name":"毒刃","mp":6,"range":1,"power":1.0,"type":"physical","element":"weapon","effect":"poison"},
@@ -70,7 +71,7 @@ const SKILLS: Dictionary = {
 	"judgment":{"name":"裁决","mp":8,"range":1,"power":1.65,"type":"physical","element":"light"},
 	"holy_wall":{"name":"圣垒","mp":8,"range":3,"power":0,"type":"buff","element":"light","effect":"shield","aoe":1},
 	"light_spear":{"name":"光枪","mp":9,"range":4,"power":38,"type":"magic","element":"light","los":true},
-	"oath_revive":{"name":"誓约复生","mp":14,"range":3,"power":0.5,"type":"revive","element":"light"},
+	"oath_revive":{"name":"誓约唤醒","mp":14,"range":3,"power":0.5,"type":"revive","element":"light"},
 	"starfall":{"name":"星坠","mp":10,"range":4,"power":38,"type":"magic","element":"light","aoe":1,"los":false},
 	"cloud_pierce":{"name":"穿云","mp":8,"range":7,"power":1.5,"type":"physical","element":"wind","bow":true},
 	"wind_walk":{"name":"风行","mp":5,"range":3,"power":0,"type":"buff","element":"wind","effect":"haste"},
@@ -109,11 +110,11 @@ const ITEMS: Dictionary = {
 	"revive_item":{"name":"复苏药","slot":"consumable","kind":"consumable","power":35,"defense":0,"weight":0,"price":85,"tier":1,"bonus":{}}
 }
 const LEVELS: Array = [
-	{"name":"烬潮港夜袭","subtitle":"空舱的粮船","objective":"击倒所有袭击者","width":12,"height":12,"theme":"harbor","weather":"clear","type":"rout","chest":{"x":8,"z":5}},
-	{"name":"断碑峡","subtitle":"军粮与债印","objective":"击倒裴铎","width":14,"height":14,"theme":"canyon","weather":"clear","type":"boss","chest":{"x":11,"z":3}},
-	{"name":"苇湾雨村","subtitle":"闸门两侧的人","objective":"护送至少两名乡民到南侧出口并击倒队长","width":14,"height":14,"theme":"village","weather":"rain","type":"escort","chest":{"x":8,"z":4}},
-	{"name":"霜阶堡","subtitle":"故友的防线","objective":"占领城门连续三次己方行动，或击倒守将","width":16,"height":16,"theme":"fort","weather":"snow","type":"gate","chest":{"x":3,"z":5}},
-	{"name":"灰冠神殿","subtitle":"账目尽头的人命","objective":"击倒祁衡的两个阶段","width":16,"height":16,"theme":"temple","weather":"clear","type":"final","chest":{"x":12,"z":5}}
+	{"name":"暮港","subtitle":"两道誓印","objective":"击倒所有敌方战斗单位","width":12,"height":12,"theme":"harbor","weather":"clear","type":"rout","chest":{"x":8,"z":5}},
+	{"name":"断碑峡","subtitle":"军粮与债印","objective":"击倒赫伯特","width":14,"height":14,"theme":"canyon","weather":"clear","type":"boss","chest":{"x":11,"z":3}},
+	{"name":"芦湾村","subtitle":"闸门两侧的人","objective":"护送至少两名乡民到南侧出口并击倒收债队长","width":14,"height":14,"theme":"village","weather":"rain","type":"escort","chest":{"x":8,"z":4}},
+	{"name":"霜阶堡","subtitle":"故友的防线","objective":"占领城门连续三次己方行动，或击倒赫伯特","width":16,"height":16,"theme":"fort","weather":"snow","type":"gate","chest":{"x":3,"z":5}},
+	{"name":"灰冠神殿","subtitle":"灯阵与原账","objective":"击倒奥雷利乌斯的两个阶段","width":16,"height":16,"theme":"temple","weather":"clear","type":"final","chest":{"x":12,"z":5}}
 ]
 
 static func make_map(index: int) -> Dictionary:

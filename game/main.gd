@@ -5,13 +5,13 @@ const C = preload("res://game/core.gd")
 const S = preload("res://game/save.gd")
 const V = preload("res://game/view.gd")
 const A = preload("res://game/audio.gd")
+const HUD = preload("res://game/battle_hud_art.gd")
 const INK := Color("111c2c")
 const PAPER := Color("ede2c8")
 const GOLD := Color("d4b079")
 const MUTED := Color("8ca9a3")
 const RED := Color("d5714d")
 const FACING_NAMES: Array[String] = ["↑ 北", "→ 东", "↓ 南", "← 西"]
-const NAMES := {"沈烬":"shen","陆岑":"lu","唐苇":"tang","闻笙":"wen","迟墨":"chi","阮渡":"ruan","苏衡":"su","叶芷":"ye","裴铎":"pei","祁衡":"qi","收债队长":"captain"}
 const DEFAULTS := {"brightness":1.0,"resolution":0,"fullscreen":false,"vsync":true,"bloom":true,"dof":true,"particles":true,"master":0.75,"music":0.65,"sfx":0.8,"text_speed":55.0,"auto_play":false,"animation_speed":1.0,"skip_read":false,"crt":0,"scanline":0.12,"curvature":0.025,"vignette":0.2,"aberration":0.0007,"mask_strength":0.08,"flicker":0.012,"noise":0.008}
 
 var campaign: Dictionary = {}
@@ -53,9 +53,18 @@ var camp_selected: String = "shen"
 var battle_panel: VBoxContainer
 var forecast_box: VBoxContainer
 var terrain_label: Label
-var log_box: RichTextLabel
-var end_action_button: Button
+var movement_cost_label: Label
 var order_box: HBoxContainer
+var roster_box: VBoxContainer
+var command_box: HBoxContainer
+var end_action_button: Button
+var objective_label: Label
+var inspected_unit_id: String = ""
+var movement_options: Dictionary = {}
+var pending_plan: Dictionary = {}
+var queued_attack: Dictionary = {}
+var ai_banner_label: Label
+var ai_pending_turn: Dictionary = {}
 var debug_game: bool = false
 var auto_test: bool = false
 var capture_root: String = "res://tests/screenshots"
@@ -193,9 +202,12 @@ func clear_ui() -> void:
 	battle_panel = null
 	forecast_box = null
 	terrain_label = null
+	movement_cost_label = null
 	order_box = null
-	log_box = null
+	roster_box = null
+	command_box = null
 	end_action_button = null
+	objective_label = null
 
 func panel_at(parent: Control, anchor: Rect2, margins: Vector4 = Vector4(24,24,-24,-24)) -> VBoxContainer:
 	var p := PanelContainer.new()
@@ -241,8 +253,15 @@ func portrait(char_id: String, emotion: String = "normal", pixels: int = 96) -> 
 	t.custom_minimum_size = Vector2(pixels,pixels)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var is_hd: bool = t.texture != null and not (t.texture is AtlasTexture) and t.texture.get_width() > 128
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if is_hd else CanvasItem.TEXTURE_FILTER_NEAREST
 	return t
+
+func standee_texture(char_id: String) -> Texture2D:
+	var path: String = "res://assets/standees/%s.png" % char_id
+	if not char_id.is_empty() and ResourceLoader.exists(path):
+		return load(path)
+	return null
 
 func focus_first(parent: Node = ui) -> void:
 	for n: Node in parent.find_children("*", "Button", true, false):
@@ -345,7 +364,7 @@ func close_modal() -> void:
 
 func show_new_game() -> void:
 	var v: VBoxContainer = open_modal("选择旅途的重量",660)
-	v.add_child(label("难度可以在游戏中调低。每种难度都包含完整剧情。\n主线关键人物计时后撤退；可选同伴阮渡在普通/困难会永久阵亡。",18,MUTED))
+	v.add_child(label("难度可以在游戏中调低。每种难度都包含完整剧情。\n主线关键人物计时后撤退；可选同伴芬恩在普通/困难会永久阵亡。",18,MUTED))
 	button("简单　｜　敌军较弱 · 8次回溯 · 无永久阵亡",func() -> void: start_game("easy"),v)
 	button("普通　｜　标准战术 · 3次回溯 · 非关键角色会阵亡",func() -> void: start_game("normal"),v)
 	button("困难　｜　精锐敌军 · 1次回溯 · 更积极的进攻",func() -> void: start_game("hard"),v)
@@ -378,7 +397,7 @@ func show_world() -> void:
 	map.node_selected.connect(chapter_intro)
 	ui.add_child(map)
 	var v: VBoxContainer = panel_at(ui,Rect2(0,0,0.36,1))
-	heading(v,"岚汀王国 · 行军图","山河与灰烬","每一条粮道，都有人守着。")
+	heading(v,"艾尔德兰王国 · 行军图","山河与灰烬","每一条粮道，都有人守着。")
 	spacer(v,20)
 	for i: int in D.LEVELS.size():
 		var level: Dictionary = D.LEVELS[i]
@@ -390,12 +409,12 @@ func show_world() -> void:
 	button("暂停菜单",show_pause,v)
 	var info: VBoxContainer = panel_at(ui,Rect2(0.67,0.69,0.33,0.31))
 	info.add_child(label("军情与立场",23,GOLD))
-	info.add_child(label("石庭议会守城征粮，苇民同盟封锁水道。圣灯院调停战争，维萨联邦提供借贷。",18))
+	info.add_child(label("石庭议会守城征粮，芦湾同盟封锁水道。圣灯教廷调停战争，维萨联邦提供借贷。",18))
 	info.add_child(label("路线：%s　　军资：%d" % [route_name(),int(campaign.gold)],18,MUTED))
 	focus_first()
 
 func route_name() -> String:
-	return {"":"尚未抉择","order":"秩序 · 封闸","chaos":"混沌 · 拒令"}.get(campaign.get("route",""),"尚未抉择")
+	return {"":"尚未抉择","order":"秩序 · 封闸","chaos":"自由 · 拒令"}.get(campaign.get("route",""),"尚未抉择")
 
 func chapter_intro(index: int) -> void:
 	clear_ui()
@@ -436,7 +455,7 @@ func show_choice() -> void:
 	screen = "choice"
 	clear_ui()
 	var v: VBoxContainer = panel_at(ui,Rect2(0.18,0.21,0.64,0.58))
-	heading(v,"第三章 · 无法两全","在水声淹没答案之前","选择将改变同伴、雪堡的守将，以及这场战争的结局。")
+	heading(v,"第三章 · 无法两全","在水声淹没答案之前","选择将改变同伴、霜阶堡对阵的旧友，以及这场战争的结局。")
 	spacer(v,18)
 	button("执行封闸　｜　保住主城粮道，东村将被洪水吞没",func() -> void: select_route("order"),v)
 	button("拒绝封闸　｜　救下东岸乡民，主城粮船将无法抵达",func() -> void: select_route("chaos"),v)
@@ -500,25 +519,164 @@ func player_control() -> bool:
 
 func show_battle_ui() -> void:
 	clear_ui()
-	var top: VBoxContainer = panel_at(ui,Rect2(0,0,1,0),Vector4(18,12,-18,154))
-	var r: HBoxContainer = row(top)
-	var l: Label = label("%s　 /　%s" % [D.LEVELS[int(battle.level_index)].name,D.LEVELS[int(battle.level_index)].objective],19,GOLD)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_child(l)
-	button("菜单",show_pause,r)
-	order_box = row(top)
-	battle_panel = panel_at(ui,Rect2(0,0.26,0.24,0.74),Vector4(18,0,-8,-18))
-	forecast_box = panel_at(ui,Rect2(0.76,0.27,0.24,0.73),Vector4(8,0,-18,-18))
-	var foot: VBoxContainer = panel_at(ui,Rect2(0.25,0.81,0.5,0.19),Vector4(0,0,0,-18))
-	terrain_label = label("移动鼠标查看地形 · Q/E旋转 · 滚轮缩放 · R回溯",15,MUTED)
-	foot.add_child(terrain_label)
-	log_box = RichTextLabel.new()
-	log_box.custom_minimum_size.y = 72
-	log_box.bbcode_enabled = false
-	log_box.scroll_following = true
-	log_box.add_theme_font_size_override("normal_font_size",15)
-	foot.add_child(log_box)
+	inspected_unit_id = ""
+	hovered = Vector2i(-1,-1)
+	var title: VBoxContainer = hud_frame(Rect2(0,0,0,0),Vector4(18,15,347,105),"shade")
+	title.add_child(label(str(D.LEVELS[int(battle.level_index)].name),25,HUD.LIGHT))
+	objective_label = label("",16,PAPER)
+	title.add_child(objective_label)
+
+	var order: VBoxContainer = hud_frame(Rect2(0.5,0,0,0),Vector4(-292,13,292,108),"shade")
+	order_box = row(order)
+	order_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	order_box.add_theme_constant_override("separation",7)
+
+	var ai_banner_panel := PanelContainer.new()
+	ai_banner_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ai_banner_panel.add_theme_stylebox_override("panel", box(Color(0.22, 0.09, 0.08, 0.92), Color("e6896b"), 2))
+	hud_place(ai_banner_panel, Rect2(0.5, 0, 0, 0), Vector4(-270, 114, 270, 156))
+	ai_banner_label = label("", 20, Color("ffe8c2"))
+	ai_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ai_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ai_banner_panel.add_child(ai_banner_label)
+	ai_banner_panel.hide()
+	ai_pending_turn = {}
+
+	var menus := HBoxContainer.new()
+	hud_place(menus,Rect2(1,0,0,0),Vector4(-178,17,-18,66))
+	hud_command("", "log", show_battle_log, menus, false, false, "战斗记录")
+	hud_command("", "help", show_help, menus, false, false, "操作说明")
+	hud_command("", "menu", show_pause, menus, false, false, "菜单与设置")
+
+	var roster_scroll := ScrollContainer.new()
+	roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roster_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	roster_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	hud_place(roster_scroll,Rect2(0,0,0,1),Vector4(12,146,116,-145))
+	roster_box = VBoxContainer.new()
+	roster_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	roster_scroll.add_child(roster_box)
+	battle_panel = hud_frame(Rect2(0,0,0,1),Vector4(124,145,420,-150))
+	forecast_box = hud_frame(Rect2(1,0.23,0,0),Vector4(-286,0,-16,505 if debug_game else 385))
+
+	var dock: VBoxContainer = hud_frame(Rect2(0.5,1,0,0),Vector4(-351,-126,351,-14),"dock")
+	command_box = row(dock)
+	command_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	command_box.add_theme_constant_override("separation",10)
+	var end := HBoxContainer.new()
+	hud_place(end,Rect2(1,1,0,0),Vector4(-219,-99,-18,-31))
+	end_action_button = hud_command("结束行动","wait",end_player_turn,end,false,false,"默认朝向上次目标，方向键可调整")
+	end_action_button.add_theme_font_size_override("font_size",18)
+	end_action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	refresh_battle()
+
+func hud_place(control: Control, anchor: Rect2, offsets: Vector4) -> void:
+	ui.add_child(control)
+	control.anchor_left = anchor.position.x
+	control.anchor_top = anchor.position.y
+	control.anchor_right = anchor.end.x
+	control.anchor_bottom = anchor.end.y
+	control.offset_left = offsets.x
+	control.offset_top = offsets.y
+	control.offset_right = offsets.z
+	control.offset_bottom = offsets.w
+
+func hud_frame(anchor: Rect2, offsets: Vector4, kind: String = "panel") -> VBoxContainer:
+	var panel := HUD.new(kind)
+	hud_place(panel,anchor,offsets)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var inset := MarginContainer.new()
+	panel.add_child(inset)
+	inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left","right","top","bottom"]:
+		var margin: int = 16 if side in ["left","right"] else 12
+		inset.add_theme_constant_override("margin_"+side,margin)
+	var content := VBoxContainer.new()
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_theme_constant_override("separation",8)
+	inset.add_child(content)
+	return content
+
+func hud_rule(parent: Node) -> void:
+	var rule := HUD.new("rule")
+	rule.custom_minimum_size.y = 9
+	parent.add_child(rule)
+
+func hud_button(text: String, fn: Callable, parent: Node, disabled: bool = false, icon: String = "") -> Button:
+	var b := button(text,fn,parent,disabled)
+	b.add_theme_font_size_override("font_size",17)
+	b.add_theme_color_override("font_color",HUD.LIGHT)
+	b.add_theme_color_override("font_disabled_color",Color("948579"))
+	for state: String in ["normal","hover","pressed","focus","disabled"]:
+		var style := box(Color("241c17"),Color("69513b"))
+		style.set_corner_radius_all(6)
+		style.content_margin_top = 4
+		style.content_margin_bottom = 4
+		style.content_margin_left = 37 if not icon.is_empty() else 9
+		style.content_margin_right = 9
+		match state:
+			"hover","pressed":
+				style.bg_color = Color("493224")
+				style.border_color = HUD.BRASS
+			"focus":
+				style.bg_color = Color.TRANSPARENT
+				style.border_color = HUD.CYAN
+			"disabled":
+				style.bg_color = Color("1a1614")
+				style.border_color = Color("43362e")
+		b.add_theme_stylebox_override(state,style)
+	if not icon.is_empty():
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var glyph := HUD.new(icon,HUD.SHADE.lightened(0.25) if disabled else HUD.BRASS)
+		b.add_child(glyph)
+		glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+		glyph.offset_left = 9
+		glyph.offset_right = 30
+		glyph.offset_top = -10
+		glyph.offset_bottom = 10
+	return b
+
+func hud_command(text: String, icon: String, fn: Callable, parent: Node, disabled: bool, selected: bool, hint: String = "") -> Button:
+	var b := hud_button(text,fn,parent,disabled)
+	var compact: bool = parent != command_box
+	b.custom_minimum_size = Vector2(44,44) if compact else Vector2(100,81)
+	b.tooltip_text = hint
+	var tint: Color = HUD.CYAN if selected and not disabled else (Color("655347") if disabled else HUD.BRASS)
+	var frame := HUD.new("round" if compact else "tile",tint)
+	b.add_child(frame)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.show_behind_parent = true
+	b.add_theme_color_override("font_color",HUD.CYAN if selected and not disabled else HUD.LIGHT)
+	for state: String in ["normal","hover","pressed","focus","disabled"]:
+		var style: StyleBoxFlat = b.get_theme_stylebox(state).duplicate()
+		style.bg_color = Color.TRANSPARENT
+		if state in ["normal","disabled"]:
+			style.border_color = Color.TRANSPARENT
+		style.content_margin_top = 46 if not compact else 3
+		b.add_theme_stylebox_override(state,style)
+	var glyph := HUD.new(icon,HUD.SHADE.lightened(0.25) if disabled else HUD.LIGHT)
+	b.add_child(glyph)
+	glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	if compact and not text.is_empty():
+		b.add_theme_font_size_override("font_size",23)
+		b.add_theme_constant_override("outline_size",3)
+		b.add_theme_color_override("font_outline_color",Color("19120e"))
+		for state: String in ["normal","hover","pressed","focus","disabled"]:
+			var style: StyleBoxFlat = b.get_theme_stylebox(state)
+			style.content_margin_left = 47
+		glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+		glyph.offset_left = 17
+		glyph.offset_right = 43
+		glyph.offset_top = -13
+		glyph.offset_bottom = 13
+	else:
+		var radius: float = 12.0 if compact else 17.0
+		glyph.offset_left = -radius
+		glyph.offset_right = radius
+		glyph.offset_top = 10
+		glyph.offset_bottom = 10 + radius * 2
+	return b
 
 func clean_children(node: Node) -> void:
 	for child: Node in node.get_children():
@@ -531,66 +689,238 @@ func refresh_battle() -> void:
 	for unit: Dictionary in battle.units:
 		unit["max_hp"] = C.stats(unit).hp
 	view.sync(battle)
-	clean_children(battle_panel)
-	end_action_button = null
-	clean_children(forecast_box)
-	clean_children(order_box)
-	var sorted: Array = battle.units.filter(func(u: Dictionary) -> bool: return not u.get("removed",false))
-	sorted.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
-		return float(a.ready_at)<float(b.ready_at) if float(a.ready_at)!=float(b.ready_at) else str(a.id)<str(b.id))
-	for i: int in mini(8,sorted.size()):
-		var u: Dictionary = sorted[i]
-		var item := VBoxContainer.new()
-		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		order_box.add_child(item)
-		item.add_child(label(("◆ " if str(u.id)==str(battle.active_id) else "")+str(u.name),16,GOLD if u.team=="player" else RED))
-		item.add_child(label("WT %d" % maxi(0,int(u.ready_at)-int(battle.time)),13,MUTED))
 	var u: Dictionary = active()
+	objective_label.text = goal_text()
+	refresh_battle_roster(u)
 	if u.is_empty():
 		return
+	if inspected_unit_id==str(u.id) or unit_by_id(inspected_unit_id).get("removed",true):
+		inspected_unit_id = ""
+	refresh_unit_panel(u)
+	refresh_commands(u)
+	if u.team=="player":
+		if is_instance_valid(ai_banner_label) and is_instance_valid(ai_banner_label.get_parent()):
+			ai_banner_label.get_parent().hide()
+		ai_pending_turn = {}
+	view.select_unit(u)
+	update_facing_preview(u)
+	movement_options = C.reachable(battle,u) if u.team=="player" and mode=="move" and not u.moved else {}
+	pending_plan = {}
+	target_id = ""
+	var range_cells: Dictionary = C.action_range(battle,u,chosen_skill) if u.team=="player" and mode=="action" else movement_options
+	if u.team=="player" and mode=="action" and not u.moved and not u.acted:
+		for candidate: Dictionary in battle.units:
+			if candidate.get("removed", false) or str(candidate.id) == str(u.id):
+				continue
+			var key: String = "%d,%d" % [int(candidate.x), int(candidate.z)]
+			if range_cells.has(key):
+				continue
+			var plan: Dictionary = C.best_attack_plan(battle, u, candidate, chosen_skill)
+			if bool(plan.get("valid", false)):
+				range_cells[key] = {"x": int(candidate.x), "z": int(candidate.z)}
+	view.highlight(range_cells, mode=="action")
+	target_id = ""
+	show_idle_forecast(u)
+
+func refresh_battle_roster(u: Dictionary) -> void:
+	clean_children(order_box)
+	clean_children(roster_box)
+	var sorted: Array = battle.units.filter(func(unit: Dictionary) -> bool: return not unit.get("removed",false))
+	sorted.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+		return int(a.ready_at)<int(b.ready_at) if int(a.ready_at)!=int(b.ready_at) else str(a.id)<str(b.id))
+	if not u.is_empty():
+		sorted.erase(u)
+		sorted.push_front(u)
+	for i: int in mini(8,sorted.size()):
+		var unit: Dictionary = sorted[i]
+		var card := VBoxContainer.new()
+		card.add_theme_constant_override("separation",2)
+		order_box.add_child(card)
+		var tint: Color = HUD.CYAN if i==0 and unit==u else (Color("be735a") if unit.team=="enemy" else HUD.BRASS)
+		var tile := HUD.new("tile",tint)
+		tile.custom_minimum_size = Vector2(58,52)
+		tile.tooltip_text = "%s · %s" % [unit.name,D.CLASSES[unit.class_id].name]
+		tile.mouse_filter = Control.MOUSE_FILTER_PASS
+		card.add_child(tile)
+		var face := hud_portrait(unit,0)
+		tile.add_child(face)
+		face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.offset_left = 3
+		face.offset_right = -3
+		face.offset_top = 3
+		face.offset_bottom = -2
+		var timing := label("WT %d" % maxi(0,int(unit.ready_at)-int(battle.time)),13,tint.lightened(0.2))
+		timing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.add_child(timing)
+	for ally: Dictionary in battle.units:
+		if ally.team!="player" or ally.removed:
+			continue
+		var selected: bool = str(ally.id)==inspected_unit_id if not inspected_unit_id.is_empty() else ally==u
+		var entry := hud_button("",inspect_battle_unit.bind(str(ally.id)),roster_box)
+		entry.custom_minimum_size.y = 75
+		entry.tooltip_text = "查看%s" % str(ally.name)
+		var tile := HUD.new("tile",HUD.CYAN if selected else HUD.BRASS)
+		entry.add_child(tile)
+		tile.show_behind_parent = true
+		tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		entry.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+		var face := portrait(str(ally.char_id),"normal",0)
+		entry.add_child(face)
+		face.position = Vector2(1,5)
+		face.size = Vector2(53,63)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var info := label("%s\n%d/%d" % [ally.name,ally.hp,C.stats(ally).hp],14,HUD.LIGHT)
+		entry.add_child(info)
+		info.position = Vector2(53,13)
+		info.size.x = 47
+		info.autowrap_mode = TextServer.AUTOWRAP_OFF
+		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if int(ally.hp)<=0:
+			face.modulate = Color("958977")
+			info.add_theme_color_override("font_color",RED)
+
+func inspect_battle_unit(id: String) -> void:
+	inspected_unit_id = "" if id==str(active().get("id","")) or id==inspected_unit_id else id
+	refresh_battle_roster(active())
+	refresh_unit_panel(active())
+
+func hud_portrait(unit: Dictionary, pixels: int) -> TextureRect:
+	var face := portrait(str(unit.char_id),"normal",pixels)
+	if face.texture is AtlasTexture:
+		var sprite: AtlasTexture = face.texture
+		sprite.region = Rect2(3,100,24,24)
+	return face
+
+func refresh_unit_panel(current: Dictionary) -> void:
+	clean_children(battle_panel)
+	var u: Dictionary = current if inspected_unit_id.is_empty() else unit_by_id(inspected_unit_id)
 	var st: Dictionary = C.stats(u)
-	var head: HBoxContainer = row(battle_panel)
-	head.add_child(portrait(str(u.char_id),"normal",72))
+	var cls: Dictionary = D.CLASSES[u.class_id]
+	var head := row(battle_panel)
+	head.add_theme_constant_override("separation",7)
+	head.add_child(hud_portrait(u,106))
 	var detail := VBoxContainer.new()
-	detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.alignment = BoxContainer.ALIGNMENT_CENTER
+	detail.add_theme_constant_override("separation",4)
 	head.add_child(detail)
-	detail.add_child(label(str(u.name),24,GOLD))
-	detail.add_child(label("Lv.%d %s" % [u.level,D.CLASSES[u.class_id].name],16))
-	battle_panel.add_child(label("生命 %d / %d\n法力 %d / %d" % [u.hp,st.hp,u.mp,st.mp],19))
-	battle_panel.add_child(label("%s · %s　　行动 %d" % [element_name(u.element),alignment_name(u.alignment),int(battle.turn)],15,MUTED))
+	detail.add_child(label(str(u.name),27,HUD.LIGHT))
+	detail.add_child(label("Lv.%d  %s" % [u.level,cls.name],17))
+	detail.add_child(label("%s · %s" % [element_name(u.element),alignment_name(u.alignment)],15,HUD.BRASS))
+	hud_resource(battle_panel,"heart","%d/%d" % [u.hp,st.hp],u.hp,st.hp,Color("c86450"))
+	hud_resource(battle_panel,"mana","%d/%d" % [u.mp,st.mp],u.mp,st.mp,Color("65b8d8"))
+	hud_rule(battle_panel)
+	battle_panel.add_child(label("防御 %d    移动 %d    跳跃 %d" % [st.defense,st.move,st.jump],17))
+	hud_rule(battle_panel)
+	battle_panel.add_child(label("职业特性",19,HUD.LIGHT))
+	battle_panel.add_child(label(str(D.PASSIVE_NAMES.get(cls.passive,"")),16,HUD.BRASS))
+	if int(u.hp)<=0:
+		battle_panel.add_child(label("倒地 · 救援倒计时 %d" % int(u.down),16,RED))
+	if not inspected_unit_id.is_empty():
+		hud_button("返回行动单位",inspect_battle_unit.bind(inspected_unit_id),battle_panel)
+	elif u.team=="player":
+		hud_rule(battle_panel)
+		hud_button("普通攻击",select_skill.bind("attack"),battle_panel,bool(u.acted),"attack")
+		hud_button("职业技能",show_skills,battle_panel,bool(u.acted),"skill")
+		hud_button("道具",show_items,battle_panel,bool(u.acted),"item")
+		hud_button("说服／招募",select_skill.bind("persuade"),battle_panel,bool(u.acted),"help")
+	else:
+		battle_panel.add_child(label("敌方正在行动…" if u.team=="enemy" else "乡民正在撤离…",18,RED))
+	hud_button("战术回溯 · %d" % int(battle.rewinds_left),show_rewind,battle_panel,int(battle.rewinds_left)<=0)
+
+func hud_resource(parent: Node, icon: String, value: String, current: int, maximum: int, color: Color) -> void:
+	var line := row(parent)
+	line.add_theme_constant_override("separation",7)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	var glyph := HUD.new(icon,color.lightened(0.18))
+	glyph.custom_minimum_size = Vector2(20,20)
+	line.add_child(glyph)
+	var count := label(value,16,color.lightened(0.5))
+	count.custom_minimum_size.x = 65
+	count.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	line.add_child(count)
+	var bar := ProgressBar.new()
+	bar.max_value = maximum
+	bar.value = current
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 10
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var track := box(Color("141013"),Color("5b4635"))
+	track.set_corner_radius_all(4)
+	var fill := box(color.darkened(0.16),color.lightened(0.32))
+	fill.set_corner_radius_all(4)
+	for style: StyleBoxFlat in [track,fill]:
+		style.content_margin_left = 0
+		style.content_margin_right = 0
+		style.content_margin_top = 0
+		style.content_margin_bottom = 0
+	bar.add_theme_stylebox_override("background",track)
+	bar.add_theme_stylebox_override("fill",fill)
+	line.add_child(bar)
+
+func refresh_commands(u: Dictionary) -> void:
+	clean_children(command_box)
 	var mine: bool = u.team=="player"
-	if mine:
-		button("移动"+("　✓" if u.moved else ""),func() -> void: choose_mode("move"),battle_panel,bool(u.moved))
-		button("普通攻击"+("　✓" if u.acted else ""),func() -> void: select_skill("attack"),battle_panel,bool(u.acted))
-		var rr: HBoxContainer = row(battle_panel)
-		button("职业技能",show_skills,rr,bool(u.acted))
-		button("道具",show_items,rr,bool(u.acted))
-		button("说服　／　招募",func() -> void: select_skill("persuade"),battle_panel,bool(u.acted))
-		end_action_button = button("结束行动",end_player_turn,battle_panel)
-		end_action_button.tooltip_text = "默认朝向上次目标，方向键可调整"
+	var acted: bool = not mine or bool(u.acted)
+	hud_command("移动","move",choose_mode.bind("move"),command_box,not mine or bool(u.moved),mode=="move")
+	hud_command("普通攻击","attack",select_skill.bind("attack"),command_box,acted,mode=="action" and chosen_skill=="attack")
+	var learned: Array = D.CLASSES[u.class_id].skills.filter(func(id: String) -> bool: return int(u.skills.get(id,0))>0)
+	for id: String in learned.slice(0,2):
+		var skill: Dictionary = D.SKILLS[id]
+		var icon: String = "bow" if skill.get("bow",false) else {"buff":"shield","magic":"magic","heal":"heart","revive":"heart","physical":"attack"}.get(skill.type,"skill")
+		hud_command(str(skill.name),icon,select_skill.bind(id),command_box,acted or int(u.mp)<int(skill.mp),mode=="action" and chosen_skill==id,"法力 %d · 射程 %d" % [skill.mp,skill.range])
+	if learned.size()<2:
+		hud_command("职业技能","skill",show_skills,command_box,acted,false)
+	hud_command("道具","item",show_items,command_box,acted,mode=="action" and chosen_skill in ["potion","revive_item"])
+	hud_command("待机","wait",end_player_turn,command_box,not mine,false,"按当前预览朝向结束行动")
+	end_action_button.disabled = not mine
+
+func show_battle_log() -> void:
+	var body := open_modal("战斗记录",660)
+	var log := RichTextLabel.new()
+	log.custom_minimum_size.y = 290
+	log.scroll_following = true
+	var lines: PackedStringArray = []
+	for entry in battle.log:
+		lines.append(format_log(entry))
+	log.text = "\n".join(lines) if not lines.is_empty() else "暂无战斗记录。"
+	body.add_child(log)
+	button("返回",close_modal,body)
+	focus_first(modal)
+
+func show_idle_forecast(u: Dictionary) -> void:
+	clean_children(forecast_box)
+	view.trajectory({}, {}, false)
+	terrain_label = null
+	movement_cost_label = null
+	forecast_box.add_child(label("行动预测",24,HUD.LIGHT))
+	hud_rule(forecast_box)
+	if u.team!="player":
+		forecast_box.add_child(label("敌方行动" if u.team=="enemy" else "乡民撤离",21,PAPER))
+	elif mode=="move":
+		forecast_box.add_child(label("移动",21,PAPER))
+		forecast_box.add_child(label("选择蓝色范围内的地格。",16,HUD.BRASS))
+		hud_rule(forecast_box)
+		forecast_box.add_child(label("移动上限    %d" % int(C.stats(u).move),17))
+		movement_cost_label = label("",17)
+		forecast_box.add_child(movement_cost_label)
 	else:
-		battle_panel.add_child(label("敌方正在行动…" if u.team=="enemy" else "乡民正在撤离…",20,RED))
-	button("战术回溯　剩余 %d" % int(battle.rewinds_left),show_rewind,battle_panel,int(battle.rewinds_left)<=0)
-	forecast_box.add_child(label("行动预测",23,GOLD))
-	forecast_box.add_child(label("移动" if mode=="move" else D.SKILLS.get(chosen_skill,{"name":chosen_skill}).name,18))
-	forecast_box.add_child(label("点格移动；点目标查看命中和伤害。确认后才会执行。",16,MUTED))
-	forecast_box.add_child(label("目标进度\n%s" % goal_text(),17))
+		var skill: Dictionary = D.SKILLS[chosen_skill]
+		forecast_box.add_child(label(str(skill.name),21,PAPER))
+		forecast_box.add_child(label("选择目标后查看结果。",16,HUD.BRASS))
+		hud_rule(forecast_box)
+		var reach: int = maxi(int(skill.range),int(C.stats(u).range)) if chosen_skill=="attack" else int(skill.range)
+		forecast_box.add_child(label("基础射程 %d    法力 %d" % [reach,skill.mp],17))
+	hud_rule(forecast_box)
+	terrain_label = label("",16,HUD.BRASS)
+	forecast_box.add_child(terrain_label)
+	on_hover(hovered.x,hovered.y)
 	if debug_game:
-		button("调试：自动执行本行动",func() -> void: C.ai_turn(battle); after_action([]),forecast_box)
-		button("调试：本关胜利",func() -> void: battle.outcome="victory"; resolve_battle(),forecast_box)
-		button("调试：本关失败",func() -> void: battle.outcome="defeat"; resolve_battle(),forecast_box)
-	var log_lines: PackedStringArray=[]
-	for entry in battle.log.slice(maxi(0,battle.log.size()-7)):
-		log_lines.append(format_log(entry))
-	log_box.text="\n".join(log_lines)
-	var selected: Dictionary=unit_by_id(str(battle.active_id))
-	if not selected.is_empty():
-		view.select_unit(selected)
-		update_facing_preview(selected)
-	if mine:
-		view.highlight(C.reachable(battle,u) if mode=="move" and not u.moved else {})
-	else:
-		view.highlight({})
+		hud_button("调试：自动执行本行动",func() -> void: C.ai_turn(battle); after_action([]),forecast_box)
+		hud_button("调试：本关胜利",func() -> void: battle.outcome="victory"; resolve_battle(),forecast_box)
+		hud_button("调试：本关失败",func() -> void: battle.outcome="defeat"; resolve_battle(),forecast_box)
 
 func format_log(entry) -> String:
 	if not entry is Dictionary: return str(entry)
@@ -610,7 +940,7 @@ func format_log(entry) -> String:
 		"card": return actor+("打开物资箱，获得80金币。" if str(entry.get("element",""))=="gold" else "拾取了增益卡片。")
 		"recruit": return target+ ("接受了说服，加入我方。" if amount>0 else "拒绝了说服。")
 		"level": return "%s升至%d级。" % [actor,amount]
-		"phase": return "祁衡扯下了灰冠，进入暗之阶段。"
+		"phase": return "奥雷利乌斯折断权杖并反转储灯阵。"
 		"retreat": return target+"撤离了战场。"
 		"death": return target+"永久阵亡。"
 		"chest": return actor+"打开了物资箱。"
@@ -620,41 +950,48 @@ func element_name(id: String) -> String:
 	return {"none":"无","wind":"风","fire":"火","earth":"地","water":"水","light":"光","dark":"暗"}.get(id,id)
 
 func alignment_name(id: String) -> String:
-	return {"order":"秩序","neutral":"中立","chaos":"混沌"}.get(id,id)
+	return {"order":"秩序","neutral":"中立","chaos":"自由"}.get(id,id)
 
 func goal_text() -> String:
 	match int(battle.level_index):
-		2: return "乡民撤离 %d / 2\n击败收债队长" % int(battle.goal.get("rescued",0))
-		3: return "城门占领 %d / 3\n或击败守将" % int(battle.goal.get("gate_count",0))
-		4: return "击败祁衡的两个阶段"
+		2: return "乡民撤离 %d / 2 · 击败收债队长" % int(battle.goal.get("rescued",0))
+		3: return "城门占领 %d / 3 · 或击败赫伯特" % int(battle.goal.get("gate_count",0))
+		4: return "击败奥雷利乌斯的两个阶段"
 		_: return str(D.LEVELS[int(battle.level_index)].objective)
 
 func choose_mode(new_mode: String) -> void:
 	mode = new_mode
-	target_id = ""
 	refresh_battle()
 
 func select_skill(id: String) -> void:
 	close_modal()
 	chosen_skill = id
 	mode = "action"
-	target_id = ""
 	refresh_battle()
-	view.highlight(C.action_range(battle,active(),id))
 
 func on_hover(x: int,z: int) -> void:
 	hovered = Vector2i(x,z)
 	if screen!="battle" or not is_instance_valid(terrain_label):
 		return
-	var tile: Dictionary = battle.map.tiles[z*int(battle.map.width)+x]
+	var tile: Dictionary = C.tile(battle,x,z)
+	var path: Dictionary = movement_options.get("%d,%d" % [x,z],{})
+	if is_instance_valid(movement_cost_label):
+		var cost: int = int(path.get("cost",0))
+		movement_cost_label.text = "移动消耗    %d" % cost if cost>0 else ("该地格不可达" if not tile.is_empty() and path.is_empty() else "移动消耗    —")
+		if bool(active().get("moved",false)):
+			movement_cost_label.text = "本次行动已移动"
+		view.preview_move(active(),path.get("path",[]))
+	if tile.is_empty():
+		terrain_label.text = "目标地形    —"
+		return
 	var terrain: Dictionary = D.TERRAINS[tile.type]
 	var detail: String=""
 	for u: Dictionary in battle.units:
 		if int(u.x)==x and int(u.z)==z and not u.get("removed",false):
-			detail="　｜　%s HP %d/%d MP%d" % [u.name,u.hp,C.stats(u).hp,u.mp]
+			detail="\n%s · HP %d/%d  MP %d" % [u.name,u.hp,C.stats(u).hp,u.mp]
 			if int(u.hp)<=0:detail+=" 救援倒计时%d" % int(u.down)
 			break
-	terrain_label.text = "%s · 高度%d · 移动%s · %s%s" % [terrain.name,tile.h,str(terrain.get("cost",1)),str(terrain.get("effect","")),detail]
+	terrain_label.text = "目标地形    %s · 高度 %d\n效果    %s%s" % [terrain.name,tile.h,terrain.effect,detail]
 
 func on_tile(x: int,z: int) -> void:
 	if not player_control():
@@ -663,8 +1000,7 @@ func on_tile(x: int,z: int) -> void:
 	if mode=="move":
 		var occupant: Dictionary=C.occupant(battle,x,z,str(u.id))
 		if not occupant.is_empty() and occupant.team=="enemy":
-			chosen_skill="attack"
-			mode="action"
+			select_skill("attack")
 			show_forecast(occupant)
 			return
 		var result: Dictionary = C.move_unit(battle,u,x,z)
@@ -678,29 +1014,61 @@ func on_tile(x: int,z: int) -> void:
 		var revive: bool=chosen_skill=="revive_item" or str(D.SKILLS.get(chosen_skill,{}).get("type",""))=="revive"
 		return int(a.hp)<int(b.hp) if revive else int(a.hp)>int(b.hp))
 	for target: Dictionary in choices:
+		if target_id == str(target.id) and bool(pending_plan.get("valid", false)):
+			execute_target()
+			return
 		show_forecast(target)
 		return
 	toast("请选中一个单位")
 
 func show_forecast(target: Dictionary) -> void:
 	var u: Dictionary = active()
-	var p: Dictionary = C.preview(battle,u,target,chosen_skill)
+	var plan: Dictionary = C.best_attack_plan(battle,u,target,chosen_skill)
+	var p: Dictionary = plan.get("preview", C.preview(battle,u,target,chosen_skill))
+	pending_plan = plan
 	target_id = str(target.id)
 	clean_children(forecast_box)
-	forecast_box.add_child(label("行动预测",24,GOLD))
-	forecast_box.add_child(portrait(str(target.char_id),"normal",88))
-	forecast_box.add_child(label(str(target.name),23))
-	forecast_box.add_child(label(str(D.SKILLS.get(chosen_skill,{"name":chosen_skill}).name),19,MUTED))
-	if p.valid:
+	terrain_label = null
+	movement_cost_label = null
+	var needs_move: bool = bool(plan.get("needs_move", false))
+	view.preview_move(u, plan.get("path", []) if needs_move else [])
+	forecast_box.add_child(label("移动并行动预测" if needs_move else "行动预测",24,HUD.LIGHT))
+	hud_rule(forecast_box)
+	var head := row(forecast_box)
+	head.add_child(hud_portrait(target,62))
+	var names := VBoxContainer.new()
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_theme_constant_override("separation",3)
+	head.add_child(names)
+	names.add_child(label(str(target.name),22))
+	names.add_child(label(str(D.SKILLS[chosen_skill].name),17,HUD.BRASS))
+	hud_rule(forecast_box)
+	if bool(plan.get("valid", false)):
+		if needs_move:
+			var steps: int = maxi(1, (plan.get("path", []) as Array).size() - 1)
+			forecast_box.add_child(label("自动移动 %d 格后攻击 · 再次点击目标执行" % steps,15,HUD.CYAN))
+		else:
+			forecast_box.add_child(label("再次点击目标或点下方确认执行",15,HUD.BRASS))
 		forecast_box.add_child(label("成功率　%d%%" % int(p.hit),26,GOLD))
-		forecast_box.add_child(label("恢复生命　%d" % int(p.heal) if int(p.heal)>0 else "预计伤害　%d" % int(p.damage),23))
-		forecast_box.add_child(label("预计击倒" if p.kill else "消耗法力　%d" % int(D.SKILLS.get(chosen_skill,{}).get("mp",0)),18,RED if p.kill else MUTED))
-		if int(p.critical)>0: forecast_box.add_child(label("暴击率　%d%%　（额外伤害不计入预测）" % int(p.critical),15,MUTED))
-		button("确认执行",execute_target,forecast_box)
+		if int(p.heal)>0:
+			forecast_box.add_child(label("恢复生命　%d" % int(p.heal),22))
+		elif D.SKILLS[chosen_skill].type in ["physical","magic"]:
+			var damage := "预计伤害　%d" % int(p.damage)
+			forecast_box.add_child(label(damage+" · 击倒" if p.kill else damage,22,RED if p.kill else PAPER))
+		var detail := "消耗法力　%d" % int(D.SKILLS[chosen_skill].mp)
+		if int(p.critical)>0:
+			detail += "     暴击 %d%%" % int(p.critical)
+		var metrics := label(detail,16,HUD.BRASS)
+		metrics.tooltip_text = "预计伤害未计入暴击加成。" if int(p.critical)>0 else ""
+		metrics.mouse_filter = Control.MOUSE_FILTER_PASS
+		forecast_box.add_child(metrics)
+		hud_button("确认移攻" if needs_move else "确认执行",execute_target,forecast_box)
 	else:
-		forecast_box.add_child(label(str(p.reason),20,RED))
-	button("取消选择",func() -> void: target_id=""; refresh_battle(),forecast_box)
-	view.trajectory(u,target,bool(p.valid))
+		forecast_box.add_child(label(str(plan.get("reason", p.reason)),20,RED))
+	hud_button("取消选择",refresh_battle,forecast_box)
+	var origin: Dictionary = plan.get("move_to", u) if needs_move else u
+	view.trajectory(origin,target,bool(plan.get("valid", false)))
 
 func execute_target() -> void:
 	if not player_control():
@@ -708,11 +1076,23 @@ func execute_target() -> void:
 	var target: Dictionary = unit_by_id(target_id)
 	if target.is_empty():
 		return
+	var u: Dictionary = active()
 	var aimed_cell := Vector2i(int(target.x), int(target.z))
-	var result: Dictionary = C.perform_action(battle,active(),target,chosen_skill)
+	if bool(pending_plan.get("needs_move", false)) and not bool(u.get("moved", false)):
+		var dest: Dictionary = pending_plan.get("move_to", {})
+		var move_res: Dictionary = C.move_unit(battle, u, int(dest.get("x", u.x)), int(dest.get("z", u.z)))
+		if not move_res.ok:
+			toast(str(move_res.reason))
+			return
+		queued_attack = {"target_id": target_id, "skill_id": chosen_skill, "aimed_cell": aimed_cell}
+		pending_plan = {}
+		after_action(move_res.events)
+		return
+	var result: Dictionary = C.perform_action(battle,u,target,chosen_skill)
 	if not result.ok:
 		toast(str(result.reason))
 		return
+	pending_plan = {}
 	facing_target = aimed_cell
 	after_action(result.events)
 
@@ -747,6 +1127,69 @@ func play_event_sound(event: Dictionary) -> void:
 		"persuade_fail": sound="persuadeNo"
 	if not sound.is_empty(): audio.sfx(sound)
 
+func show_ai_banner(text: String) -> void:
+	if not is_instance_valid(ai_banner_label):
+		return
+	var panel: Control = ai_banner_label.get_parent() as Control
+	if text.is_empty():
+		if panel != null:
+			panel.hide()
+		return
+	ai_banner_label.text = text
+	if panel != null:
+		panel.show()
+
+func summarize_ai_events(actor: Dictionary, events: Array) -> Dictionary:
+	var actor_name: String = str(actor.get("name", "敌方"))
+	var moved: bool = false
+	var move_path: Array = []
+	var action_verb: String = ""
+	var target_unit: Dictionary = {}
+	var total_dmg: int = 0
+	var total_heal: int = 0
+	var dodged: bool = false
+	for raw: Variant in events:
+		if not (raw is Dictionary):
+			continue
+		var ev: Dictionary = raw
+		var t: String = str(ev.get("type", ""))
+		if t == "move" and str(ev.get("actor", "")) == str(actor.get("id", "")):
+			moved = true
+			move_path = ev.get("path", [])
+		elif t == "attack":
+			action_verb = "攻击"
+			target_unit = unit_by_id(str(ev.get("target", "")))
+		elif t == "cast":
+			action_verb = "施法"
+			target_unit = unit_by_id(str(ev.get("target", "")))
+		elif t == "hit":
+			if target_unit.is_empty():
+				target_unit = unit_by_id(str(ev.get("target", "")))
+			var amt: int = int(ev.get("amount", 0))
+			if amt <= 0:
+				dodged = true
+			else:
+				total_dmg += amt
+		elif t == "heal":
+			action_verb = "治疗"
+			target_unit = unit_by_id(str(ev.get("target", "")))
+			total_heal += int(ev.get("amount", 0))
+	var summary: String = actor_name
+	if not action_verb.is_empty() and not target_unit.is_empty():
+		var tname: String = str(target_unit.get("name", "目标"))
+		summary = "%s %s%s %s" % [actor_name, "移动并" if moved else "", action_verb, tname]
+		if total_dmg > 0:
+			summary += "（伤害 %d）" % total_dmg
+		elif dodged:
+			summary += "（闪避）"
+		elif total_heal > 0:
+			summary += "（恢复 %d）" % total_heal
+	elif moved:
+		summary = "%s 移动推进并待机" % actor_name
+	else:
+		summary = "%s 原地待机" % actor_name
+	return {"text": summary, "path": move_path, "target": target_unit}
+
 func after_action(events: Array) -> void:
 	action_lock = view.effect(events)
 	refresh_battle()
@@ -759,9 +1202,9 @@ func after_action(events: Array) -> void:
 		if event.get("type","")=="phase" and not used_events.has("event5"):
 			phase_scene_pending = true
 			return
-	if trigger_battle_event(): return
-	if action_lock<=0.0 and not str(C.outcome(battle)).is_empty():
-		resolve_battle()
+	if action_lock<=0.0:
+		if trigger_battle_event(): return
+		if not str(C.outcome(battle)).is_empty(): resolve_battle()
 
 func start_pending_phase_scene() -> bool:
 	if not phase_scene_pending:
@@ -778,7 +1221,10 @@ func trigger_battle_event() -> bool:
 	var key: String=base+str(campaign.route) if index==3 else base
 	if bool(battle.flags.get(base,false)) and not used_events.has(key):
 		used_events[key]=true
-		play_scenes([key],func() -> void: screen="battle"; show_battle_ui())
+		play_scenes([key],func() -> void:
+			if index==3: C.apply_fort_promotion(battle)
+			screen="battle"
+			show_battle_ui())
 		return true
 	return false
 
@@ -810,6 +1256,7 @@ func end_facing(u: Dictionary) -> int:
 
 func update_facing_preview(u: Dictionary) -> void:
 	if u.team != "player":
+		end_action_button.text = "结束行动"
 		view.preview_facing(-1)
 		return
 	var direction: int = end_facing(u)
@@ -839,11 +1286,13 @@ func show_rewind() -> void:
 			var result = C.rewind(battle,i+1)
 			facing_target = Vector2i(-1, -1)
 			facing_override = -1
+			phase_scene_pending = false
 			campaign.flags["recruited"]=bool(battle.flags.get("recruited_ruan",campaign.flags.get("recruited",false))) if int(battle.level_index)!=2 else bool(battle.flags.get("recruited_ruan",false))
 			used_events={}
 			for event_key: String in battle.flags:
 				if event_key.begins_with("event") and battle.flags[event_key]:
 					used_events[event_key+str(campaign.route) if event_key=="event4" else event_key]=true
+			C.apply_fort_promotion(battle)
 			close_modal()
 			view.sync(battle)
 			mode="move"
@@ -902,16 +1351,21 @@ func next_scene() -> void:
 		dialogue_done.call()
 		return
 	dialogue_scene = str(scene_queue.pop_front())
+	var recruit: Dictionary = C.roster_unit(campaign,"ruan")
+	var recruited: bool = bool(campaign.get("flags",{}).get("recruited",false)) and not recruit.get("dead",false)
+	if dialogue_scene=="event3" and not recruited:
+		next_scene()
+		return
+	var scene: Dictionary = stories[dialogue_scene]
+	view.begin_story_scene(dialogue_scene)
 	dialogue_lines = []
-	for line: Dictionary in stories[dialogue_scene].lines:
+	for line: Dictionary in scene.lines:
 		var cond: String = str(line.get("condition","always"))
-		var recruit: Dictionary=C.roster_unit(campaign,"ruan")
-		var recruited: bool = bool(campaign.get("flags",{}).get("recruited",false)) and not recruit.get("dead",false)
 		if cond=="recruited" and not recruited:
 			continue
 		if cond=="not_recruited" and recruited:
 			continue
-		if dialogue_scene=="event3" and line.speaker=="收债队长":
+		if dialogue_scene=="event3" and line.speaker_id=="captain":
 			var captain: Dictionary=unit_by_id(str(battle.goal.get("boss_id","")))
 			if captain.is_empty() or int(captain.hp)<=0: continue
 		dialogue_lines.append(line)
@@ -935,30 +1389,49 @@ func show_line() -> void:
 	campaign.log.append({"speaker":current_line.speaker,"text":current_line.text})
 	if campaign.log.size()>600:
 		campaign.log.pop_front()
-	var emotion: String = "normal"
-	var meta: String = str(stories[dialogue_scene].meta)
-	if meta.contains(str(current_line.speaker)+"愤怒"):
-		emotion="angry"
-	elif meta.contains(str(current_line.speaker)+"悲伤"):
-		emotion="sad"
-	var id: String = NAMES.get(current_line.speaker,"shen")
-	view.cinematic(id,emotion,dialogue_index)
+	var emotion: String = current_line.emotion
+	var speaker_id: String = current_line.speaker_id
+	var portrait_id: String = current_line.portrait_id
+	if speaker_id!="narrator":
+		view.cinematic(speaker_id,emotion,dialogue_index,not dialogue_scene.begins_with("event"))
 	var top: VBoxContainer = panel_at(ui,Rect2(0,0,0.43,0),Vector4(24,20,-20,90))
-	top.add_child(label("%s　·　%s" % [D.LEVELS[mini(4,int(battle.get("level_index",0)))].name, "战场手记" if str(current_line.speaker)=="旁白" else "同行者"],17,GOLD))
-	var v: VBoxContainer = panel_at(ui,Rect2(0.06,0.66,0.88,0.31),Vector4(0,0,0,0))
+	top.add_child(label(str(stories[dialogue_scene].location),17,GOLD))
+	var standee_tex: Texture2D = standee_texture(portrait_id)
+	if standee_tex != null:
+		var figure := TextureRect.new()
+		figure.texture = standee_tex
+		figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		figure.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		figure.anchor_left = 0.03
+		figure.anchor_top = 0.14
+		figure.anchor_right = 0.31
+		figure.anchor_bottom = 0.70
+		if emotion == "angry":
+			figure.modulate = Color(1.06, 0.94, 0.90, 1.0)
+		elif emotion == "sad":
+			figure.modulate = Color(0.84, 0.90, 1.0, 1.0)
+		ui.add_child(figure)
+	var v: VBoxContainer = panel_at(ui,Rect2(0.06,0.67,0.88,0.30),Vector4(0,0,0,0))
 	var r: HBoxContainer = row(v)
-	if str(current_line.speaker)!="旁白":
-		r.add_child(portrait(id,emotion,136))
+	r.add_theme_constant_override("separation",18)
+	if not portrait_id.is_empty() and standee_tex == null:
+		r.add_child(portrait(portrait_id,emotion,136))
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(text_col)
 	text_col.add_child(label(str(current_line.speaker),25,GOLD))
 	dialogue_text = RichTextLabel.new()
 	dialogue_text.text = str(current_line.text)
-	dialogue_text.custom_minimum_size.y = 130
+	dialogue_text.custom_minimum_size.y = 112
 	dialogue_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	dialogue_text.add_theme_font_size_override("normal_font_size",22)
+	dialogue_text.add_theme_font_size_override("normal_font_size",24)
+	dialogue_text.add_theme_constant_override("line_separation",9)
 	dialogue_text.visible_characters = 0
+	dialogue_text.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			advance_dialogue())
 	text_col.add_child(dialogue_text)
 	var controls: HBoxContainer = row(v)
 	button("记录",show_history,controls)
@@ -1076,7 +1549,7 @@ func fill_camp(v: VBoxContainer,u: Dictionary,tab: String) -> void:
 				if member.get("departed",false) or member.get("dead",false): continue
 				var selected: bool=campaign.deployed.has(member.id)
 				button(("◆ " if selected else "◇ ")+str(member.name),func() -> void:
-					if str(member.id)=="shen": toast("沈烬必须出战"); return
+					if str(member.id)=="shen": toast("艾伦必须出战"); return
 					report_result(C.set_deployed(campaign,str(member.id),not campaign.deployed.has(member.id)))
 					show_camp("出战"),v,bool(member.get("removed",false)))
 		"成长":
@@ -1116,14 +1589,24 @@ func fill_camp(v: VBoxContainer,u: Dictionary,tab: String) -> void:
 				if int(item.get("tier",1))>mini(3,1+int(campaign.chapter)/2): continue
 				button("%s　%d金　（持有%d）" % [item.name,item.price,int(campaign.inventory.get(id,0))],func() -> void: report_result(C.buy(campaign,id)); show_camp("商店"),v,int(campaign.gold)<int(item.price))
 		"人物志":
+			var person: Dictionary = D.CHARACTERS.get(u.char_id,{})
+			if not person.is_empty():
+				var full_name: String = person.full_name if u.char_id!="shen" or int(campaign.chapter)>=2 else person.name
+				v.add_child(label(full_name,24,GOLD))
 			v.add_child(label("王国编年史",24,GOLD))
-			v.add_child(label("灰冠历七十三年：国王病逝，继承人未定。石庭议会以军粮维系城市，苇民同盟以封锁争取自治，圣灯院以救济收拢债务。海峡对岸的维萨联邦，把贷款当作介入内战的门票。",21))
-			if int(campaign.chapter)>=2: v.add_child(label("断碑峡之证：军粮护运契约盖着外邦印记。每一次转运都增加利息，战争越久，饥饿的人欠得越多。",20))
-			if not str(campaign.route).is_empty(): v.add_child(label("苇湾之决："+route_name()+"。一位旧友离开，一位新的同行者加入。没有人能以救下的生命抵销另一边的损失。",20))
-			if int(campaign.chapter)>=4: v.add_child(label("霜阶堡之证：沈烬的父亲沈砚不是王族，而是拒绝销毁原账的御史。圣灯摄政祁衡把可预测的债务看得比不可预测的人心更重要。",20))
+			v.add_child(label("灰冠历七十三年：国王病逝，继承人未定。石庭议会以军粮维系城市，芦湾同盟以封锁争取自治，圣灯教廷以救济收拢债务。海峡对岸的维萨联邦，把贷款当作介入内战的门票。",21))
+			if int(campaign.chapter)>=2: v.add_child(label("断碑峡之证：税所回执、粮册夹页和收容名录证实，艾伦是前王室监察官埃德蒙·阿什福德的儿子。托马斯·贝克将他抚养成人。",20))
+			if not str(campaign.route).is_empty(): v.add_child(label("芦湾之决："+route_name()+"。一位旧友离开，一位新的同行者加入。没有人能以救下的生命抵销另一边的损失。",20))
+			if int(campaign.chapter)>=4: v.add_child(label("霜阶堡之证：保税库的誓印与仓门魔纹共用编号。重复抵押的粮食仍在供养奥雷利乌斯掌控的神殿灯阵。",20))
 			var ruan: Dictionary=C.roster_unit(campaign,"ruan")
-			var recruitment_text: String="阮渡已在战役中阵亡。" if ruan.get("dead",false) else ("阮渡已自愿解甲，加入队伍。" if campaign.flags.get("recruited",false) else "尚未取得阮渡的信任。")
+			var recruitment_text: String="芬恩已在战役中阵亡。" if ruan.get("dead",false) else ("芬恩已自愿解甲，加入队伍。" if campaign.flags.get("recruited",false) else "尚未取得芬恩的信任。")
 			v.add_child(label("招募记录："+recruitment_text,20,MUTED))
+			var villagers: Variant = campaign.flags.get("villagers",{})
+			if villagers is Dictionary:
+				for i: int in range(D.VILLAGER_NAMES.size()):
+					var status: String = {"evacuated":"已撤离","dead":"阵亡","unrescued":"未撤离"}.get(villagers.get("civilian_%d" % i,""),"")
+					if not status.is_empty():
+						v.add_child(label("%s · %s" % [D.VILLAGER_NAMES[i],status],18,MUTED))
 
 func report_result(result) -> void:
 	if result is Dictionary:
@@ -1139,7 +1622,7 @@ func show_saves(can_save: bool) -> void:
 		var saved: Dictionary=S.load_slot(slot)
 		var r: HBoxContainer=row(v)
 		var text: String=("战前自动" if slot=="auto" else "手动档 "+slot)
-		text += "　空" if saved.is_empty() else "　第%d战 · %s" % [mini(5,int(saved.chapter)+1),str({"order":"秩序","chaos":"混沌","":"未抉择"}.get(saved.get("route",""),"未抉择"))]
+		text += "　空" if saved.is_empty() else "　第%d战 · %s" % [mini(5,int(saved.chapter)+1),str({"order":"秩序","chaos":"自由","":"未抉择"}.get(saved.get("route",""),"未抉择"))]
 		var l: Label=label(text,19)
 		l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		r.add_child(l)
@@ -1161,6 +1644,10 @@ func load_campaign(saved: Dictionary) -> void:
 	var restored: bool=S.used_backup
 	var load_notice: String=S.last_error
 	campaign=saved
+	for member: Dictionary in campaign.roster:
+		var person: Dictionary = D.CHARACTERS.get(member.char_id,{})
+		if not person.is_empty():
+			member.name = person.name
 	close_modal()
 	if restored: toast("主档损坏，已读取备份。"+load_notice,6.0)
 	if int(campaign.chapter)>=5:
@@ -1297,7 +1784,7 @@ func persist_settings() -> void:
 func show_help() -> void:
 	var v: VBoxContainer=open_modal("操作说明",920)
 	v.add_child(label("鼠标左键　选择地格或目标；攻击必须在预测面板再次确认。\nQ / E　镜头按90°旋转；滚轮　缩放。\n空格 / Enter　显示完整台词，再次按下推进。\nEsc　暂停 / 返回；R　战术回溯；Tab　切换敌方目标。",22))
-	v.add_child(label("战斗：每个单位按WT独立行动。每次可移动一次、攻击或使用技能与道具一次。结束行动时默认朝向刚才的目标，方向键可微调。仅移动或仅行动将更快再次行动。\n高地和侧背攻击有优势；森林提升回避，水与雪影响移动和元素。说服阮渡需要靠近，降低其生命会提高成功率。\n倒地单位在自己的3次行动后撤退或永久阵亡，可用复苏药或神官技能救援。",20,MUTED))
+	v.add_child(label("战斗：每个单位按WT独立行动。每次可移动一次、攻击或使用技能与道具一次。结束行动时默认朝向刚才的目标，方向键可微调。仅移动或仅行动将更快再次行动。\n高地和侧背攻击有优势；森林提升回避，水与雪影响移动和元素。说服芬恩需要靠近，降低其生命会提高成功率。\n倒地单位在自己的3次行动后撤退或永久阵亡，可用复苏药或神官技能救援。",20,MUTED))
 	v.add_child(label("营地：补充药品、学习职业技能、分配属性点、转职和编队。手动存档仅在地图/营地可用；每战开始前会自动保存。",20))
 	button("明白了",close_modal,v)
 	focus_first(modal)
@@ -1354,17 +1841,48 @@ func _process(delta: float) -> void:
 			advance_dialogue()
 	if screen!="battle" or action_lock>0:
 		return
+	if not queued_attack.is_empty():
+		var qa: Dictionary = queued_attack
+		queued_attack = {}
+		var q_target: Dictionary = unit_by_id(str(qa.get("target_id", "")))
+		var q_actor: Dictionary = active()
+		if not q_target.is_empty() and not q_actor.is_empty() and q_actor.team == "player":
+			var q_res: Dictionary = C.perform_action(battle, q_actor, q_target, str(qa.get("skill_id", "attack")))
+			if q_res.ok:
+				facing_target = qa.get("aimed_cell", Vector2i(-1, -1))
+				after_action(q_res.events)
+				return
+			else:
+				toast(str(q_res.reason))
 	if start_pending_phase_scene(): return
+	if trigger_battle_event(): return
 	if not str(C.outcome(battle)).is_empty(): resolve_battle(); return
 	var u: Dictionary=active()
 	if u.is_empty(): return
-	if trigger_battle_event(): return
 	if u.team!="player":
+		if str(ai_pending_turn.get("id", "")) != str(u.id):
+			ai_pending_turn = {"id": str(u.id), "announced": true}
+			view.focus_tile(int(u.x), int(u.z))
+			view.select_unit(u)
+			var prefix: String = "敌方行动" if u.team == "enemy" else "友军行动"
+			show_ai_banner("%s · %s 正在观察战局…" % [prefix, str(u.name)])
+			ai_wait = maxf(ai_wait, 0.42)
 		ai_wait-=delta*float(settings.animation_speed)
 		if ai_wait<=0:
-			var turn_result: Dictionary=C.ai_turn(battle)
-			ai_wait=0.75
-			after_action(turn_result.get("events",[]))
+			var actor_snapshot: Dictionary = u.duplicate(true)
+			var turn_result: Dictionary = C.ai_turn(battle)
+			var evs: Array = turn_result.get("events", [])
+			var info: Dictionary = summarize_ai_events(actor_snapshot, evs)
+			show_ai_banner(str(info.get("text", "")))
+			var m_path: Array = info.get("path", [])
+			if not m_path.is_empty():
+				view.preview_move(actor_snapshot, m_path)
+			var t_unit: Dictionary = info.get("target", {})
+			if not t_unit.is_empty():
+				view.trajectory(actor_snapshot, t_unit, true)
+			ai_pending_turn = {}
+			ai_wait = 0.65
+			after_action(evs)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -1399,12 +1917,13 @@ func cycle_target() -> void:
 	var idx: int=-1
 	for i: int in enemies.size():
 		if str(enemies[i].id)==target_id: idx=i
-	mode="action"
-	chosen_skill="attack"
+	if mode!="action" or chosen_skill!="attack":
+		select_skill("attack")
 	show_forecast(enemies[(idx+1)%enemies.size()])
 
 func capture(path: String) -> void:
 	await RenderingServer.frame_post_draw
+	await get_tree().process_frame
 	var image: Image=get_viewport().get_texture().get_image()
 	image.save_png(path)
 

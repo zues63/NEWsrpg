@@ -3,7 +3,7 @@ extends Control
 var chapter: int=0
 var route: String=""
 const POINTS: Array[Vector2]=[Vector2(0.20,0.78),Vector2(0.40,0.57),Vector2(0.62,0.68),Vector2(0.72,0.32),Vector2(0.48,0.15)]
-const NAMES: Array[String]=["烬潮港","断碑峡","苇湾","霜阶堡","王都 · 灰冠神殿"]
+const NAMES: Array[String]=["暮港","断碑峡","芦湾村","霜阶堡","王都 · 灰冠神殿"]
 var font: Font
 signal node_selected(index: int)
 
