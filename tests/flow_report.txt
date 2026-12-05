@@ -2,10 +2,10 @@ UI_CAMPAIGN order chapter=1 legal_actions=64 destination=camp
 UI_CAMPAIGN order chapter=2 legal_actions=65 destination=camp
 UI_CAMPAIGN order chapter=3 legal_actions=84 destination=camp
 UI_CAMPAIGN order chapter=4 legal_actions=35 destination=camp
-UI_CAMPAIGN order chapter=5 legal_actions=93 destination=ending
+UI_CAMPAIGN order chapter=5 legal_actions=55 destination=ending
 UI_CAMPAIGN chaos chapter=1 legal_actions=64 destination=camp
 UI_CAMPAIGN chaos chapter=2 legal_actions=65 destination=camp
 UI_CAMPAIGN chaos chapter=3 legal_actions=44 destination=camp
-UI_CAMPAIGN chaos chapter=4 legal_actions=66 destination=camp
-UI_CAMPAIGN chaos chapter=5 legal_actions=60 destination=ending
+UI_CAMPAIGN chaos chapter=4 legal_actions=26 destination=camp
+UI_CAMPAIGN chaos chapter=5 legal_actions=72 destination=ending
 FAILURES=0
